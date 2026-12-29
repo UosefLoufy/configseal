@@ -1,6 +1,6 @@
 name = "configseal"
 pages_build_output_dir = "."
-compatibility_date = "2026-12-30"
+compatibility_date = "2026-12-29"
 
 [[kv_namespaces]]
 binding = "WAITLIST"

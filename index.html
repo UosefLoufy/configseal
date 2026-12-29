@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigSeal — Offline network config audit evidence</title>
+<meta name="description" content="ConfigSeal turns exported network device configurations into a client-ready audit evidence pack — fully offline, in six languages. Configs never leave your machine.">
+<style>
+:root{
+  --navy:#071423;--navy2:#0a1e33;--panel:#0d2742;--panel2:#102f4d;
+  --teal:#2dd4bf;--teal2:#14b8a6;--gold:#e8c476;--ink:#eaf4f8;--muted:#a9c2d4;
+  --line:rgba(148,197,220,.18);--red:#fb7185;--amber:#fbbf24;--green:#34d399;
+  --radius:18px;--shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--navy);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Noto Kufi Arabic","Noto Sans Arabic",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:22px}
+h1,h2,h3{line-height:1.18;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:800}
+h3{font-size:1.08rem;font-weight:750}
+p{margin:0}
+.kicker{display:inline-flex;align-items:center;gap:.55rem;color:var(--teal);font-weight:750;
+  font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.9rem}
+.kicker::before{content:"";width:26px;height:2px;background:var(--teal);border-radius:2px}
+.sub{color:var(--muted);max-width:44rem;margin-top:.9rem;font-size:1.05rem}
+section{padding:88px 0;position:relative}
+.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 1.5rem;border-radius:999px;
+  font-weight:750;font-size:.98rem;text-decoration:none;border:1px solid transparent;cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#04231e;box-shadow:0 10px 30px rgba(45,212,191,.28)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* ---------- nav ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(7,20,35,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:1.4rem;padding-block:.8rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:var(--ink);
+  font-weight:850;font-size:1.22rem;letter-spacing:-.01em;margin-inline-end:auto}
+.brand .seal{flex:none}
+.brand em{font-style:normal;color:var(--teal)}
+.nav nav{display:flex;gap:1.35rem;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-weight:650;font-size:.95rem}
+.nav nav a:hover{color:var(--ink)}
+.langbox{display:flex;align-items:center;gap:.45rem}
+.langbox label{color:var(--muted);font-size:.85rem;font-weight:650}
+select,input[type=email]{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:.55rem .8rem;font:inherit;font-size:.95rem}
+select:hover,input[type=email]:hover{border-color:var(--teal2)}
+.nav .btn{padding:.55rem 1.15rem;font-size:.92rem}
+
+/* seal motif */
+.seal{width:42px;height:42px}
+.seal .ring{transform-origin:50% 50%;animation:spin 46s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.seal .ring,.hero-seal .ring{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- hero ---------- */
+.hero{padding:76px 0 84px;overflow:hidden;
+  background:
+   radial-gradient(900px 480px at 85% -10%,rgba(45,212,191,.16),transparent 60%),
+   radial-gradient(700px 420px at -10% 30%,rgba(20,184,166,.10),transparent 60%),
+   linear-gradient(180deg,var(--navy2),var(--navy))}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(148,197,220,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(148,197,220,.05) 1px,transparent 1px);
+  background-size:54px 54px;
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 20%,#000,transparent);
+          mask-image:radial-gradient(80% 70% at 50% 20%,#000,transparent)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3.2rem;align-items:center;position:relative}
+.pill{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(45,212,191,.45);
+  color:var(--teal);background:rgba(45,212,191,.08);border-radius:999px;padding:.32rem .9rem;
+  font-size:.83rem;font-weight:750;letter-spacing:.02em;margin-bottom:1.3rem}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+h1{font-size:clamp(2.3rem,5vw,3.7rem);font-weight:880}
+h1 .hl{color:var(--teal)}
+h1 .gold{color:var(--gold)}
+.lead{color:var(--muted);font-size:1.14rem;margin-top:1.25rem;max-width:36rem}
+.cta-row{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:2rem}
+.proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.6rem}
+.proof{border-inline-start:3px solid var(--teal2);padding-inline-start:.9rem}
+.proof b{display:block;font-size:1rem}
+.proof span{color:var(--muted);font-size:.9rem;line-height:1.5;display:block;margin-top:.15rem}
+
+/* report mock */
+.mock{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);padding:1.4rem;position:relative}
+.mock::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(45,212,191,.55),transparent 40%,transparent 70%,rgba(232,196,118,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.mock-head{display:flex;align-items:center;gap:.8rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.mock-head .t{font-weight:800}
+.mock-head .s{color:var(--muted);font-size:.84rem}
+.offline-badge{margin-inline-start:auto;display:inline-flex;align-items:center;gap:.4rem;color:#04231e;
+  background:var(--teal);font-weight:800;font-size:.76rem;border-radius:999px;padding:.28rem .75rem;white-space:nowrap}
+.sev-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:1.1rem 0}
+.sev{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;text-align:center}
+.sev b{font-size:1.45rem;display:block;line-height:1.1}
+.sev span{font-size:.74rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sev.c b{color:var(--red)}.sev.h b{color:var(--amber)}.sev.m b{color:var(--gold)}.sev.l b{color:var(--teal)}
+.finding{background:rgba(4,16,28,.65);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.finding .fh{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-weight:750}
+.chip{font-size:.72rem;font-weight:850;letter-spacing:.05em;border-radius:6px;padding:.14rem .5rem;text-transform:uppercase}
+.chip.crit{background:rgba(251,113,133,.16);color:var(--red);border:1px solid rgba(251,113,133,.45)}
+.chip.map{background:rgba(232,196,118,.12);color:var(--gold);border:1px solid rgba(232,196,118,.4)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+.codeblock{direction:ltr;text-align:left;background:#04101c;border:1px solid var(--line);border-radius:10px;
+  padding:.75rem .95rem;margin-top:.75rem;overflow-x:auto;white-space:pre;color:#bfe9df;font-size:.86rem;line-height:1.55}
+.codeblock .ln{color:#5b7d94}.codeblock .bad{color:#fda4af}
+.finding .rem{color:var(--muted);font-size:.92rem;margin-top:.75rem}
+.finding .rem b{color:var(--teal)}
+.mock-foot{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1.1rem}
+.file-chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;
+  padding:.3rem .8rem;font-size:.82rem;font-weight:700;color:var(--muted)}
+.file-chip b{color:var(--ink)}
+.hero-seal{position:absolute;inset-inline-end:-70px;top:-70px;width:230px;height:230px;opacity:.16;pointer-events:none}
+.hero-seal .ring{transform-origin:50% 50%;animation:spin 70s linear infinite}
+
+/* ---------- generic cards / grids ---------- */
+.alt{background:linear-gradient(180deg,rgba(13,39,66,.55),rgba(7,20,35,0));border-block:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.6rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:2.6rem}
+.card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:1.55rem;transition:border-color .15s ease,transform .15s ease}
+.card:hover{border-color:rgba(45,212,191,.5);transform:translateY(-3px)}
+.card .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:1rem;
+  background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);color:var(--teal)}
+.card p{color:var(--muted);margin-top:.55rem;font-size:.97rem}
+.step-num{font-size:.8rem;font-weight:850;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:.6rem}
+
+/* comparison */
+.table-wrap{overflow-x:auto;margin-top:2.6rem;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(165deg,var(--panel2),var(--panel))}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:1rem 1.25rem;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:.92rem;letter-spacing:.02em}
+thead th.seal-col{color:var(--teal)}
+tbody th{font-weight:700;color:var(--muted);width:24%}
+td.cloud{color:var(--muted)}
+td.seal-col{font-weight:650;background:rgba(45,212,191,.05)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+.mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.72rem;
+  font-weight:900;margin-inline-end:.5rem;vertical-align:-4px}
+.mark.no{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.4)}
+.mark.yes{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.45)}
+
+/* pack / honesty / samples */
+.honesty{display:flex;gap:1rem;align-items:flex-start;margin-top:1.6rem;padding:1.2rem 1.4rem;
+  border:1px solid rgba(232,196,118,.45);background:rgba(232,196,118,.07);border-radius:var(--radius)}
+.honesty .ic{color:var(--gold);flex:none;margin-top:.15rem}
+.honesty p{color:#f3e3bd}
+.sample-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.2rem}
+.sample{display:flex;align-items:center;gap:.9rem;text-decoration:none;color:var(--ink);
+  background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:14px;padding:1rem 1.15rem;transition:border-color .15s ease,transform .15s ease}
+.sample:hover{border-color:var(--teal);transform:translateY(-2px)}
+.sample .ext{flex:none;font-weight:900;font-size:.72rem;letter-spacing:.06em;border-radius:8px;
+  padding:.42rem .5rem;background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.4)}
+.sample .ext.xls{background:rgba(52,211,153,.13);color:var(--green);border-color:rgba(52,211,153,.45)}
+.sample b{display:block;line-height:1.35}
+.sample span{color:var(--muted);font-size:.85rem}
+.sample .dl{margin-inline-start:auto;color:var(--teal);flex:none}
+.note{color:var(--muted);font-size:.92rem;margin-top:1.1rem}
+
+/* vendors / languages */
+.vendor-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:2.6rem}
+.vendor-list{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.vendor{border:1px solid rgba(45,212,191,.45);background:rgba(45,212,191,.07);color:var(--ink);
+  border-radius:999px;padding:.45rem 1rem;font-weight:750;font-size:.93rem}
+.vendor.soon{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-style:dashed}
+.lang-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-top:2.6rem}
+.lang-card{text-align:center;padding:1.35rem .6rem}
+.lang-card .native{font-size:1.28rem;font-weight:820;display:block;line-height:1.35}
+.lang-card .code{color:var(--teal);font-weight:800;font-size:.8rem;letter-spacing:.1em}
+.lang-card .dir{color:var(--muted);font-size:.8rem;display:block;margin-top:.2rem}
+
+/* trial */
+.trial-box{display:grid;grid-template-columns:1.1fr .9fr;gap:2.6rem;align-items:center;
+  background:linear-gradient(150deg,rgba(45,212,191,.13),var(--panel) 55%);border:1px solid rgba(45,212,191,.4);
+  border-radius:24px;padding:2.6rem;margin-top:0}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+.checks li{display:flex;gap:.75rem;align-items:flex-start;color:var(--ink);font-weight:600}
+.checks .mark{margin-top:.18rem;flex:none}
+
+/* faq */
+.faq{max-width:52rem;margin-top:2.4rem;display:grid;gap:.85rem}
+details{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:14px;padding:1.1rem 1.35rem}
+details[open]{border-color:rgba(45,212,191,.5)}
+summary{cursor:pointer;font-weight:750;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--teal);font-size:1.35rem;font-weight:400;line-height:1;flex:none}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:.7rem}
+
+/* waitlist */
+.wait-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+form{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:22px;padding:2rem;box-shadow:var(--shadow)}
+.field{margin-bottom:1.25rem}
+.field label,.field legend{display:block;font-weight:750;margin-bottom:.5rem;font-size:.95rem}
+.field input[type=email],.field select{width:100%;padding:.8rem 1rem;border-radius:12px}
+fieldset{border:none;margin:0;padding:0}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.check-grid label{display:flex;align-items:center;gap:.55rem;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;margin:0;font-size:.93rem}
+.check-grid label:hover{border-color:var(--teal2);color:var(--ink)}
+.check-grid input{accent-color:var(--teal2);width:17px;height:17px;flex:none}
+form .btn{width:100%;justify-content:center;font-size:1.02rem}
+.form-note{color:var(--muted);font-size:.86rem;margin-top:1rem;text-align:center}
+.thanks{display:none;text-align:center;padding:1.4rem 0}
+.thanks.show{display:block}
+.thanks .big-seal{width:84px;height:84px;margin:0 auto 1.1rem}
+.thanks p{color:var(--muted);margin-top:.6rem}
+
+footer{border-top:1px solid var(--line);padding:2.6rem 0 3rem;color:var(--muted);font-size:.92rem}
+.foot{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center}
+.foot .brand{font-size:1.05rem}
+.foot p{max-width:34rem}
+.foot .end{margin-inline-start:auto;text-align:end}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero-grid,.trial-box,.wait-grid{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .lang-grid{grid-template-columns:repeat(3,1fr)}
+  .sample-grid{grid-template-columns:repeat(2,1fr)}
+  section{padding:64px 0}
+}
+@media (max-width:640px){
+  .grid3,.vendor-grid{grid-template-columns:1fr}
+  .proofs{grid-template-columns:1fr;gap:1.1rem}
+  .sample-grid{grid-template-columns:1fr}
+  .lang-grid{grid-template-columns:repeat(2,1fr)}
+  .grid4{grid-template-columns:1fr}
+  .check-grid{grid-template-columns:1fr}
+  .nav nav{display:none}
+  .hero{padding-top:48px}
+  .trial-box,form{padding:1.6rem}
+  .sev-row{grid-template-columns:repeat(2,1fr)}
+  .foot .end{margin-inline-start:0;text-align:start}
+}
+
+/* RTL typography: tracking breaks Arabic joining */
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3,
+html[dir="rtl"] .kicker,html[dir="rtl"] .step-num,html[dir="rtl"] .sev span{letter-spacing:0}
+html[dir="rtl"] body{line-height:1.8}
+@media (max-width:640px){
+  .nav{gap:.65rem;padding-block:.6rem}
+  .brand{font-size:1.05rem}
+  .brand .seal{width:32px;height:32px}
+  .langbox label{display:none}
+  .langbox select{padding:.42rem .6rem;font-size:.9rem;max-width:132px}
+  .nav .btn{padding:.48rem 1rem;font-size:.88rem}
+}
+html[dir="rtl"] h1{font-size:clamp(2rem,4.2vw,3.15rem);line-height:1.42}
+html[dir="rtl"] h2{line-height:1.4}
+</style>
+</head>
+<body>
+
+<!-- reusable seal symbol -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="seal-symbol" viewBox="0 0 100 100">
+      <g class="ring" fill="none" stroke="#2dd4bf" stroke-width="2.4">
+        <circle cx="50" cy="50" r="46" stroke-dasharray="3.5 5.5" opacity=".85"/>
+        <circle cx="50" cy="50" r="38.5" stroke="#e8c476" stroke-width="1.6"/>
+      </g>
+      <path d="M50 24 L72 33 V50 C72 64 62.5 73.5 50 78 C37.5 73.5 28 64 28 50 V33 Z"
+            fill="rgba(45,212,191,.12)" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M39.5 50.5 L46.5 57.5 L61 42.5" fill="none" stroke="#e8c476" stroke-width="5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ConfigSeal">
+      <svg class="seal" aria-hidden="true"><use href="#seal-symbol"/></svg>
+      <span>Config<em>Seal</em></span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#pack" data-i18n="nav_pack">Evidence pack</a>
+      <a href="#vendors" data-i18n="nav_vendors">Vendors</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="langbox">
+      <label for="lang" data-i18n="lang_label">Language</label>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="pt-BR">Português (BR)</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="ar">العربية</option>
+      </select>
+    </div>
+    <a class="btn btn-primary" href="#waitlist" data-i18n="nav_join">Join the waitlist</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <svg class="hero-seal" aria-hidden="true"><use href="#seal-symbol"/></svg>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><span class="dot"></span><span data-i18n="hero_pill">Fully offline · No account · No cloud</span></span>
+      <h1 data-i18n-html="hero_h1">Audit the network. <span class="hl">Never upload</span> the config.</h1>
+      <p class="lead" data-i18n="hero_sub">ConfigSeal turns exported firewall and router configurations into a client-ready, framework-mapped audit evidence pack — entirely on your machine, in your client's language.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#waitlist" data-i18n="cta_wait">Join the founding waitlist</a>
+        <a class="btn btn-ghost" href="#samples" data-i18n="cta_sample">Download a sample pack</a>
+      </div>
+      <div class="proofs">
+        <div class="proof"><b data-i18n="proof1t">Zero upload</b><span data-i18n="proof1d">Configs are parsed on-device. Nothing is sent anywhere — ever.</span></div>
+        <div class="proof"><b data-i18n="proof2t">Air-gap ready</b><span data-i18n="proof2d">Works with no internet, no account and an offline licence file.</span></div>
+        <div class="proof"><b data-i18n="proof3t">Secrets redacted</b><span data-i18n="proof3d">Passwords, keys and communities are stripped before parsing or storage.</span></div>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-head">
+        <svg class="seal" style="width:36px;height:36px"><use href="#seal-symbol"/></svg>
+        <div>
+          <div class="t" data-i18n="mock_title">Network audit evidence pack</div>
+          <div class="s"><bdi dir="ltr">FW-EDGE-01 · FortiGate</bdi> · <span data-i18n="mock_devices">14 devices</span></div>
+        </div>
+        <span class="offline-badge">⬢ <span data-i18n="mock_offline">OFFLINE</span></span>
+      </div>
+      <div class="sev-row">
+        <div class="sev c"><b>3</b><span data-i18n="sev_c">Critical</span></div>
+        <div class="sev h"><b>11</b><span data-i18n="sev_h">High</span></div>
+        <div class="sev m"><b>24</b><span data-i18n="sev_m">Medium</span></div>
+        <div class="sev l"><b>37</b><span data-i18n="sev_l">Low</span></div>
+      </div>
+      <div class="finding">
+        <div class="fh">
+          <span class="chip crit" data-i18n="sev_c">Critical</span>
+          <span data-i18n="mock_finding">Any-any allow rule exposes the internal network</span>
+          <span class="chip map">NIS2 Art. 21 · CIS 3.3</span>
+        </div>
+        <div class="codeblock"><span class="ln"> 412</span>  edit 7
+<span class="ln"> 413</span>    set srcintf "wan1"
+<span class="ln"> 414</span>    <span class="bad">set srcaddr "all"  set dstaddr "all"</span>
+<span class="ln"> 415</span>    <span class="bad">set service "ALL"  set action accept</span></div>
+        <p class="rem"><b data-i18n="mock_rem_t">Remediation:</b> <span data-i18n="mock_rem">Restrict source, destination and service to the documented business need; enable logging. Copy-paste CLI included in the pack.</span></p>
+      </div>
+      <div class="mock-foot">
+        <span class="file-chip"><b>PDF</b> · <span data-i18n="mock_pdf">white-label report</span></span>
+        <span class="file-chip"><b>Excel</b> · <span data-i18n="mock_xls">registers</span></span>
+        <span class="file-chip"><b>draw.io</b> · <span data-i18n="mock_dio">diagram</span></span>
+        <span class="file-chip"><b>JSON</b> · <span data-i18n="mock_json">findings</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section id="compare">
+  <div class="wrap">
+    <span class="kicker" data-i18n="cmp_k">Why offline wins</span>
+    <h2 data-i18n="cmp_h">Cloud audit tools ask for your client's crown jewels. We don't.</h2>
+    <p class="sub" data-i18n="cmp_sub">A device configuration is a map of every weakness in a network. Handing it to a third-party cloud is a risk many clients, auditors and insurers will not accept.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col" data-i18n="col_cloud">Typical cloud audit tools</th>
+            <th scope="col" class="seal-col">ConfigSeal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-i18n="row1t">Where configs go</th>
+            <td class="cloud"><span class="mark no">✕</span><span data-i18n="row1c">Uploaded to the vendor's cloud for analysis</span></td>
+            <td class="seal-col"><span class="mark yes">✓</span><span data-i18n="row1s">Never leave your machine — parsed locally, zero network calls</span></td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="row2t">Pricing model</th>
+            <td class="cloud"><span class="mark no">✕</span><span data-i18n="row2c">Subscription, usually priced per device</span></td>
+            <td class="seal-col"><span class="mark yes">✓</span><span data-i18n="row2s">Flat licence — audit as many devices as the job needs</span></td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="row3t">Report language</th>
+            <td class="cloud"><span class="mark no">✕</span><span data-i18n="row3c">English only, whatever your client speaks</span></td>
+            <td class="seal-col"><span class="mark yes">✓</span><span data-i18n="row3s">Six languages, including full Arabic RTL</span></td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="row4t">Air-gapped sites</th>
+            <td class="cloud"><span class="mark no">✕</span><span data-i18n="row4c">Unusable without internet and an account</span></td>
+            <td class="seal-col"><span class="mark yes">✓</span><span data-i18n="row4s">Built for them: offline licence, no account, no telemetry</span></td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="row5t">Your brand</th>
+            <td class="cloud"><span class="mark no">✕</span><span data-i18n="row5c">Vendor-branded portal and reports</span></td>
+            <td class="seal-col"><span class="mark yes">✓</span><span data-i18n="row5s">White-labelled pack under your name and logo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how" class="alt">
+  <div class="wrap">
+    <span class="kicker" data-i18n="how_k">How it works</span>
+    <h2 data-i18n="how_h">From raw configs to a pack your client can sign off</h2>
+    <p class="sub" data-i18n="how_sub">No agents, no device logins, no config push. You bring the exports you already collect; ConfigSeal does the reading.</p>
+    <div class="grid3">
+      <article class="card">
+        <div class="step-num" data-i18n="step1n">Step 01</div>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3 data-i18n="s1t">Drop in the configs</h3>
+        <p data-i18n="s1d">Single files, a folder, or a ZIP of a whole estate. Vendor and version are detected automatically; secrets are redacted before anything is parsed or stored.</p>
+      </article>
+      <article class="card">
+        <div class="step-num" data-i18n="step2n">Step 02</div>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8.5 11h5M11 8.5v5"/></svg></div>
+        <h3 data-i18n="s2t">Findings with exact lines</h3>
+        <p data-i18n="s2d">48 checks across firewall policy, management plane, VPN crypto, hygiene and exposure — shadowed and any-any rules included. Every finding cites the exact config lines and ships a copy-paste remediation snippet.</p>
+      </article>
+      <article class="card">
+        <div class="step-num" data-i18n="step3n">Step 03</div>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.6 8 9 4.6-1.4 8-4.5 8-9V6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg></div>
+        <h3 data-i18n="s3t">Hand over the evidence pack</h3>
+        <p data-i18n="s3d">A white-labelled PDF, Excel registers, an editable diagram and machine-readable JSON — in the client's language. Re-run later and ConfigSeal diffs new, fixed and unchanged findings.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PACK ================= -->
+<section id="pack">
+  <div class="wrap">
+    <span class="kicker" data-i18n="pack_k">What's in the pack</span>
+    <h2 data-i18n="pack_h">Evidence an auditor, insurer or client can actually use</h2>
+    <p class="sub" data-i18n="pack_sub">One run produces the full deliverable — not a dashboard screenshot, not a CSV dump.</p>
+    <div class="grid4">
+      <article class="card">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l4 4v16H6Z"/><path d="M14 2v4h4M9 12h6M9 16h6"/></svg></div>
+        <h3 data-i18n="p1t">PDF evidence report</h3>
+        <p data-i18n="p1d">Executive summary, findings by severity with evidence lines, remediation steps, scope and versions — under your brand.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 4v16M15.5 4v16"/></svg></div>
+        <h3 data-i18n="p2t">Excel registers</h3>
+        <p data-i18n="p2d">VLAN and IP inventory, interfaces, address and service objects, rules and licences with renewal flags — filterable, editable, yours.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="3.5"/><path d="M10 6.5h4M6.5 10v7.5a2 2 0 0 0 2 2H14M17.5 10v4"/></svg></div>
+        <h3 data-i18n="p3t">Editable draw.io diagram</h3>
+        <p data-i18n="p3d">Topology generated from the parsed configs — zones, VLANs and links — in a free editor your client can keep maintaining.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 4l-3 16"/></svg></div>
+        <h3 data-i18n="p4t">JSON findings</h3>
+        <p data-i18n="p4d">Stable finding IDs and structured evidence for your scripts, ticketing and re-audit diffs. Automate the follow-up, not the judgement.</p>
+      </article>
+    </div>
+
+    <div class="honesty">
+      <svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.6 8 9 4.6-1.4 8-4.5 8-9V6Z"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <p><strong data-i18n="map_t">Mapped, not marketed.</strong> <span data-i18n="map_d">Every finding maps to NIS2 Article 21, ISO 27001 Annex A, SOC 2 and CIS Controls v8 — and every pack states plainly that it is evidence to support your audit, not a certification or a compliance guarantee. That honesty is what makes it defensible.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SAMPLES ================= -->
+<section id="samples" class="alt">
+  <div class="wrap">
+    <span class="kicker" data-i18n="sample_k">See it before you believe it</span>
+    <h2 data-i18n="sample_h">Download the sample evidence pack</h2>
+    <p class="sub" data-i18n="sample_d">The same sample estate, rendered in all six report languages — plus the Excel registers. Judge the deliverable the way your client will.</p>
+    <div class="sample-grid">
+      <a class="sample" href="sample-pack-en.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>English</b><span>Sample evidence pack</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-pack-es.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>Español</b><span>Paquete de evidencia de ejemplo</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-pack-pt-br.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>Português (BR)</b><span>Pacote de evidências de exemplo</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-pack-de.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>Deutsch</b><span>Beispiel-Nachweispaket</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-pack-fr.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>Français</b><span>Dossier de preuves d'exemple</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-pack-ar.pdf" download>
+        <span class="ext">PDF</span>
+        <span><b>العربية</b><span>حزمة أدلة نموذجية</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+      <a class="sample" href="sample-registers.xlsx" download>
+        <span class="ext xls">XLSX</span>
+        <span><b data-i18n="sample_xls_t">Excel registers</b><span data-i18n="sample_xls_d">VLAN / IP / objects / rules</span></span>
+        <svg class="dl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      </a>
+    </div>
+    <p class="note" data-i18n="sample_note">Sample data is synthetic — built for evaluation, containing no client information.</p>
+  </div>
+</section>
+
+<!-- ================= VENDORS ================= -->
+<section id="vendors">
+  <div class="wrap">
+    <span class="kicker" data-i18n="vend_k">Supported vendors</span>
+    <h2 data-i18n="vend_h">Depth on the estates you actually audit</h2>
+    <p class="sub" data-i18n="vend_sub">We would rather parse three vendor families properly — with fixture-tested parsers and honest “unparsed section” reporting — than twenty of them badly.</p>
+    <div class="vendor-grid">
+      <article class="card">
+        <h3 data-i18n="vend_mvp">In the first release</h3>
+        <div class="vendor-list">
+          <span class="vendor">Cisco IOS / IOS-XE</span>
+          <span class="vendor">Cisco ASA</span>
+          <span class="vendor">FortiGate (FortiOS)</span>
+          <span class="vendor">MikroTik RouterOS</span>
+        </div>
+        <p data-i18n="vend_mvp_d">Firewall policy, NAT, VPN, management plane, VLAN/IP inventory and hygiene checks across all four.</p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="vend_p2">Phase 2 roadmap</h3>
+        <div class="vendor-list">
+          <span class="vendor soon">Palo Alto PAN-OS</span>
+          <span class="vendor soon">Sophos XG / SFOS</span>
+        </div>
+        <p data-i18n="vend_p2_d">Next in line, held to the same fixture and fuzz-testing gates. Tell us in the waitlist form which estates you run — demand sets the order.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LANGUAGES ================= -->
+<section id="languages" class="alt">
+  <div class="wrap">
+    <span class="kicker" data-i18n="lang_k">Six languages, one pack</span>
+    <h2 data-i18n="lang_h">Your client reads it in their language — not yours</h2>
+    <p class="sub" data-i18n="lang_d">Interface and reports are fully localised. Pick the report language per client, independent of your UI language. Arabic gets a true right-to-left layout, mirrored tables and embedded fonts — try the language switcher above.</p>
+    <div class="lang-grid">
+      <article class="card lang-card"><span class="code">EN</span><span class="native">English</span><span class="dir">LTR</span></article>
+      <article class="card lang-card"><span class="code">ES</span><span class="native">Español</span><span class="dir">LTR</span></article>
+      <article class="card lang-card"><span class="code">PT-BR</span><span class="native">Português</span><span class="dir">LTR</span></article>
+      <article class="card lang-card"><span class="code">DE</span><span class="native">Deutsch</span><span class="dir">LTR</span></article>
+      <article class="card lang-card"><span class="code">FR</span><span class="native">Français</span><span class="dir">LTR</span></article>
+      <article class="card lang-card"><span class="code">AR</span><span class="native">العربية</span><span class="dir" data-i18n="lang_rtl">RTL · right-to-left</span></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRIAL ================= -->
+<section id="trial">
+  <div class="wrap">
+    <div class="trial-box">
+      <div>
+        <span class="kicker" data-i18n="trial_k">Trial &amp; licensing</span>
+        <h2 data-i18n="trial_h">One month, full product, no card</h2>
+        <p class="sub" data-i18n="trial_d">Run ConfigSeal on a real engagement before you pay anything. After the trial, a flat licence — no per-device metering, no subscription trap.</p>
+        <p class="note" data-i18n="founding">Founding pricing will be announced to the waitlist first. Join now and you hear it before anyone else — and lock the founding terms.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#waitlist" data-i18n="cta_wait2">Join the founding waitlist</a>
+        </div>
+      </div>
+      <ul class="checks">
+        <li><span class="mark yes">✓</span><span data-i18n="t1">30-day full trial — every vendor, every language, every export</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="t2">Flat pricing, not per device and not per report</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="t3">Offline signed licence file — activation needs no internet</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="t4">Windows and Linux first; macOS follows</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="t5">No account, no telemetry, no phone-home</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="alt">
+  <div class="wrap">
+    <span class="kicker">FAQ</span>
+    <h2 data-i18n="faq_h">Straight answers</h2>
+    <div class="faq">
+      <details>
+        <summary data-i18n="q1">Do my clients' configurations ever leave my machine?</summary>
+        <p data-i18n="a1">No. Parsing, analysis and report generation all happen locally; the core makes zero network calls and the local interface binds to 127.0.0.1 only. Secrets are redacted at ingestion, before parsing or storage, and original config files are read — never copied into the database.</p>
+      </details>
+      <details>
+        <summary data-i18n="q2">Does it work in air-gapped or restricted environments?</summary>
+        <p data-i18n="a2">Yes — that is the point. No internet, no account and no telemetry are required at any stage, including licence activation, which uses a signed licence file you drop in.</p>
+      </details>
+      <details>
+        <summary data-i18n="q3">How does licensing work after the trial?</summary>
+        <p data-i18n="a3">You get one month of the full product free. Afterwards a flat licence, delivered as a signed file and verified offline. Founding pricing will be announced to the waitlist first.</p>
+      </details>
+      <details>
+        <summary data-i18n="q4">Which platforms and vendors are supported?</summary>
+        <p data-i18n="a4">Windows and Linux first, with macOS to follow. The first release parses Cisco IOS/IOS-XE, Cisco ASA, FortiGate and MikroTik RouterOS. Palo Alto and Sophos are the phase-2 roadmap.</p>
+      </details>
+      <details>
+        <summary data-i18n="q5">Does ConfigSeal certify NIS2 / ISO 27001 / SOC 2 compliance?</summary>
+        <p data-i18n="a5">No — and be wary of any tool that claims to. ConfigSeal produces mapped evidence: findings tied to NIS2 Article 21, ISO 27001 Annex A, SOC 2 and CIS Controls, with exact config lines. Certification remains the job of you and your auditor; we make the evidence fast and defensible.</p>
+      </details>
+      <details>
+        <summary data-i18n="q6">Does it connect to devices or change configurations?</summary>
+        <p data-i18n="a6">Neither. ConfigSeal reads exported configuration files only — no SSH, SNMP or API polling, and no config push. Remediation snippets are text for you to review and apply through your own change process.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WAITLIST ================= -->
+<section id="waitlist">
+  <div class="wrap wait-grid">
+    <div>
+      <span class="kicker" data-i18n="form_k">Founding waitlist</span>
+      <h2 data-i18n="form_h">Be first in when the seal breaks</h2>
+      <p class="sub" data-i18n="form_d">ConfigSeal is in validation. Join the waitlist to get the founding pricing announcement, the trial download and a say in which vendor we parse next.</p>
+      <ul class="checks" style="margin-top:1.8rem">
+        <li><span class="mark yes">✓</span><span data-i18n="form_b1">Founding pricing, announced to the waitlist first</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="form_b2">Early trial access on Windows and Linux</span></li>
+        <li><span class="mark yes">✓</span><span data-i18n="form_b3">No spam — launch and pricing news only</span></li>
+      </ul>
+    </div>
+
+    <!--
+      TODO(endpoint): Wire this form to the real waitlist endpoint before launch
+      (e.g. POST JSON {email, role, vendors} to the chosen form provider / API).
+      Until then it is front-end only: it validates locally, stores NOTHING,
+      sends NOTHING, and must not claim a server received the signup.
+    -->
+    <form id="waitlist-form" novalidate>
+      <div id="form-fields">
+        <div class="field">
+          <label for="email" data-i18n="email_l">Work email</label>
+          <input type="email" id="email" name="email" required autocomplete="email"
+                 data-i18n-ph="email_ph" placeholder="you@yourmsp.com">
+        </div>
+        <div class="field">
+          <label for="role" data-i18n="role_l">I am a…</label>
+          <select id="role" name="role" required>
+            <option value="msp" data-i18n="role1">MSP / managed service provider</option>
+            <option value="consultant" data-i18n="role2">Network / security consultant</option>
+            <option value="internal" data-i18n="role3">Internal IT / network team</option>
+            <option value="other" data-i18n="role4">Other</option>
+          </select>
+        </div>
+        <fieldset class="field">
+          <legend data-i18n="vendors_l">Vendors you audit (tick all that apply)</legend>
+          <div class="check-grid">
+            <label><input type="checkbox" name="vendors" value="cisco-ios"> Cisco IOS / IOS-XE</label>
+            <label><input type="checkbox" name="vendors" value="cisco-asa"> Cisco ASA</label>
+            <label><input type="checkbox" name="vendors" value="fortigate"> FortiGate</label>
+            <label><input type="checkbox" name="vendors" value="mikrotik"> MikroTik</label>
+            <label><input type="checkbox" name="vendors" value="paloalto"> Palo Alto</label>
+            <label><input type="checkbox" name="vendors" value="sophos"> Sophos</label>
+          </div>
+        </fieldset>
+        <button class="btn btn-primary" type="submit" data-i18n="form_btn">Join the waitlist</button>
+        <p class="form-note" data-i18n="form_note">One email at launch and one at pricing. Nothing else, ever.</p>
+      </div>
+      <div class="thanks" id="thanks" role="status" aria-live="polite">
+        <svg class="big-seal" aria-hidden="true"><use href="#seal-symbol"/></svg>
+        <h3 data-i18n="thanks_h">You're on the list — sealed.</h3>
+        <p data-i18n="thanks_d">Thank you. Founding pricing and trial access will be announced to the waitlist first.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top">
+      <svg class="seal" style="width:32px;height:32px" aria-hidden="true"><use href="#seal-symbol"/></svg>
+      <span>Config<em>Seal</em></span>
+    </a>
+    <p data-i18n="footer_d">Offline config-to-evidence network auditing for MSPs, consultants and internal network teams — worldwide, in six languages.</p>
+    <div class="end">
+      <div data-i18n="footer_note">Evidence, not certification.</div>
+      <div>© <span id="year">2026</span> ConfigSeal</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* i18n dictionary — keys in K order; each language is an array aligned to K.
+   Choice is kept in memory only (no localStorage, no cookies). */
+const K = ["nav_how","nav_pack","nav_vendors","nav_faq","nav_join","lang_label",
+"hero_pill","hero_h1","hero_sub","cta_wait","cta_sample",
+"proof1t","proof1d","proof2t","proof2d","proof3t","proof3d",
+"mock_title","mock_devices","mock_offline","sev_c","sev_h","sev_m","sev_l",
+"mock_finding","mock_rem_t","mock_rem","mock_pdf","mock_xls","mock_dio","mock_json",
+"cmp_k","cmp_h","cmp_sub","col_cloud",
+"row1t","row1c","row1s","row2t","row2c","row2s","row3t","row3c","row3s",
+"row4t","row4c","row4s","row5t","row5c","row5s",
+"how_k","how_h","how_sub","step1n","s1t","s1d","step2n","s2t","s2d","step3n","s3t","s3d",
+"pack_k","pack_h","pack_sub","p1t","p1d","p2t","p2d","p3t","p3d","p4t","p4d","map_t","map_d",
+"sample_k","sample_h","sample_d","sample_note","sample_xls_t","sample_xls_d",
+"vend_k","vend_h","vend_sub","vend_mvp","vend_mvp_d","vend_p2","vend_p2_d",
+"lang_k","lang_h","lang_d","lang_rtl",
+"trial_k","trial_h","trial_d","founding","cta_wait2","t1","t2","t3","t4","t5",
+"faq_h","q1","a1","q2","a2","q3","a3","q4","a4","q5","a5","q6","a6",
+"form_k","form_h","form_d","form_b1","form_b2","form_b3",
+"email_l","email_ph","role_l","role1","role2","role3","role4","vendors_l",
+"form_btn","form_note","thanks_h","thanks_d","footer_d","footer_note"];
+
+const T = {
+en:["How it works","Evidence pack","Vendors","FAQ","Join the waitlist","Language",
+"Fully offline · No account · No cloud",
+'Audit the network. <span class="hl">Never upload</span> the config.',
+"ConfigSeal turns exported firewall and router configurations into a client-ready, framework-mapped audit evidence pack — entirely on your machine, in your client's language.",
+"Join the founding waitlist","Download a sample pack",
+"Zero upload","Configs are parsed on-device. Nothing is sent anywhere — ever.",
+"Air-gap ready","Works with no internet, no account and an offline licence file.",
+"Secrets redacted","Passwords, keys and communities are stripped before parsing or storage.",
+"Network audit evidence pack","14 devices","OFFLINE","Critical","High","Medium","Low",
+"Any-any allow rule exposes the internal network","Remediation:",
+"Restrict source, destination and service to the documented business need; enable logging. Copy-paste CLI included in the pack.",
+"white-label report","registers","diagram","findings",
+"Why offline wins","Cloud audit tools ask for your client's crown jewels. We don't.",
+"A device configuration is a map of every weakness in a network. Handing it to a third-party cloud is a risk many clients, auditors and insurers will not accept.",
+"Typical cloud audit tools",
+"Where configs go","Uploaded to the vendor's cloud for analysis","Never leave your machine — parsed locally, zero network calls",
+"Pricing model","Subscription, usually priced per device","Flat licence — audit as many devices as the job needs",
+"Report language","English only, whatever your client speaks","Six languages, including full Arabic RTL",
+"Air-gapped sites","Unusable without internet and an account","Built for them: offline licence, no account, no telemetry",
+"Your brand","Vendor-branded portal and reports","White-labelled pack under your name and logo",
+"How it works","From raw configs to a pack your client can sign off",
+"No agents, no device logins, no config push. You bring the exports you already collect; ConfigSeal does the reading.",
+"Step 01","Drop in the configs",
+"Single files, a folder, or a ZIP of a whole estate. Vendor and version are detected automatically; secrets are redacted before anything is parsed or stored.",
+"Step 02","Findings with exact lines",
+"48 checks across firewall policy, management plane, VPN crypto, hygiene and exposure — shadowed and any-any rules included. Every finding cites the exact config lines and ships a copy-paste remediation snippet.",
+"Step 03","Hand over the evidence pack",
+"A white-labelled PDF, Excel registers, an editable diagram and machine-readable JSON — in the client's language. Re-run later and ConfigSeal diffs new, fixed and unchanged findings.",
+"What's in the pack","Evidence an auditor, insurer or client can actually use",
+"One run produces the full deliverable — not a dashboard screenshot, not a CSV dump.",
+"PDF evidence report","Executive summary, findings by severity with evidence lines, remediation steps, scope and versions — under your brand.",
+"Excel registers","VLAN and IP inventory, interfaces, address and service objects, rules and licences with renewal flags — filterable, editable, yours.",
+"Editable draw.io diagram","Topology generated from the parsed configs — zones, VLANs and links — in a free editor your client can keep maintaining.",
+"JSON findings","Stable finding IDs and structured evidence for your scripts, ticketing and re-audit diffs. Automate the follow-up, not the judgement.",
+"Mapped, not marketed.",
+"Every finding maps to NIS2 Article 21, ISO 27001 Annex A, SOC 2 and CIS Controls v8 — and every pack states plainly that it is evidence to support your audit, not a certification or a compliance guarantee. That honesty is what makes it defensible.",
+"See it before you believe it","Download the sample evidence pack",
+"The same sample estate, rendered in all six report languages — plus the Excel registers. Judge the deliverable the way your client will.",
+"Sample data is synthetic — built for evaluation, containing no client information.",
+"Excel registers","VLAN / IP / objects / rules",
+"Supported vendors","Depth on the estates you actually audit",
+"We would rather parse three vendor families properly — with fixture-tested parsers and honest “unparsed section” reporting — than twenty of them badly.",
+"In the first release","Firewall policy, NAT, VPN, management plane, VLAN/IP inventory and hygiene checks across all four.",
+"Phase 2 roadmap","Next in line, held to the same fixture and fuzz-testing gates. Tell us in the waitlist form which estates you run — demand sets the order.",
+"Six languages, one pack","Your client reads it in their language — not yours",
+"Interface and reports are fully localised. Pick the report language per client, independent of your UI language. Arabic gets a true right-to-left layout, mirrored tables and embedded fonts — try the language switcher above.",
+"RTL · right-to-left",
+"Trial & licensing","One month, full product, no card",
+"Run ConfigSeal on a real engagement before you pay anything. After the trial, a flat licence — no per-device metering, no subscription trap.",
+"Founding pricing will be announced to the waitlist first. Join now and you hear it before anyone else — and lock the founding terms.",
+"Join the founding waitlist",
+"30-day full trial — every vendor, every language, every export",
+"Flat pricing, not per device and not per report",
+"Offline signed licence file — activation needs no internet",
+"Windows and Linux first; macOS follows",
+"No account, no telemetry, no phone-home",
+"Straight answers",
+"Do my clients' configurations ever leave my machine?",
+"No. Parsing, analysis and report generation all happen locally; the core makes zero network calls and the local interface binds to 127.0.0.1 only. Secrets are redacted at ingestion, before parsing or storage, and original config files are read — never copied into the database.",
+"Does it work in air-gapped or restricted environments?",
+"Yes — that is the point. No internet, no account and no telemetry are required at any stage, including licence activation, which uses a signed licence file you drop in.",
+"How does licensing work after the trial?",
+"You get one month of the full product free. Afterwards a flat licence, delivered as a signed file and verified offline. Founding pricing will be announced to the waitlist first.",
+"Which platforms and vendors are supported?",
+"Windows and Linux first, with macOS to follow. The first release parses Cisco IOS/IOS-XE, Cisco ASA, FortiGate and MikroTik RouterOS. Palo Alto and Sophos are the phase-2 roadmap.",
+"Does ConfigSeal certify NIS2 / ISO 27001 / SOC 2 compliance?",
+"No — and be wary of any tool that claims to. ConfigSeal produces mapped evidence: findings tied to NIS2 Article 21, ISO 27001 Annex A, SOC 2 and CIS Controls, with exact config lines. Certification remains the job of you and your auditor; we make the evidence fast and defensible.",
+"Does it connect to devices or change configurations?",
+"Neither. ConfigSeal reads exported configuration files only — no SSH, SNMP or API polling, and no config push. Remediation snippets are text for you to review and apply through your own change process.",
+"Founding waitlist","Be first in when the seal breaks",
+"ConfigSeal is in validation. Join the waitlist to get the founding pricing announcement, the trial download and a say in which vendor we parse next.",
+"Founding pricing, announced to the waitlist first",
+"Early trial access on Windows and Linux",
+"No spam — launch and pricing news only",
+"Work email","you@yourmsp.com","I am a…",
+"MSP / managed service provider","Network / security consultant","Internal IT / network team","Other",
+"Vendors you audit (tick all that apply)","Join the waitlist",
+"One email at launch and one at pricing. Nothing else, ever.",
+"You're on the list — sealed.",
+"Thank you. Founding pricing and trial access will be announced to the waitlist first.",
+"Offline config-to-evidence network auditing for MSPs, consultants and internal network teams — worldwide, in six languages.",
+"Evidence, not certification."],
+
+es:["Cómo funciona","Paquete de evidencia","Fabricantes","Preguntas frecuentes","Unirse a la lista","Idioma",
+"Totalmente sin conexión · Sin cuenta · Sin nube",
+'Audita la red. <span class="hl">Nunca subas</span> la configuración.',
+"ConfigSeal convierte las configuraciones exportadas de firewalls y routers en un paquete de evidencia de auditoría listo para el cliente y mapeado a marcos normativos, todo en tu equipo y en el idioma de tu cliente.",
+"Unirme a la lista fundadora","Descargar un paquete de ejemplo",
+"Cero subidas","Las configuraciones se analizan en el equipo. No se envía nada a ninguna parte, nunca.",
+"Listo para entornos aislados","Funciona sin internet, sin cuenta y con un archivo de licencia sin conexión.",
+"Secretos redactados","Contraseñas, claves y comunidades se eliminan antes del análisis o el almacenamiento.",
+"Paquete de evidencia de auditoría de red","14 dispositivos","SIN CONEXIÓN","Crítica","Alta","Media","Baja",
+"Una regla allow any-any expone la red interna","Remediación:",
+"Restringe origen, destino y servicio a la necesidad de negocio documentada; activa el registro. CLI listo para copiar incluido en el paquete.",
+"informe con tu marca","registros","diagrama","hallazgos",
+"Por qué gana lo offline","Las herramientas en la nube piden las joyas de tu cliente. Nosotros no.",
+"La configuración de un dispositivo es un mapa de cada debilidad de la red. Entregarla a la nube de un tercero es un riesgo que muchos clientes, auditores y aseguradoras no aceptarán.",
+"Herramientas de auditoría en la nube típicas",
+"A dónde van las configuraciones","Se suben a la nube del proveedor para su análisis","Nunca salen de tu equipo: análisis local, cero llamadas de red",
+"Modelo de precios","Suscripción, normalmente por dispositivo","Licencia plana: audita tantos dispositivos como exija el trabajo",
+"Idioma del informe","Solo inglés, hable lo que hable tu cliente","Seis idiomas, incluido árabe RTL completo",
+"Sitios aislados (air-gapped)","Inutilizable sin internet y sin cuenta","Hecho para ellos: licencia offline, sin cuenta, sin telemetría",
+"Tu marca","Portal e informes con la marca del proveedor","Paquete con tu nombre y tu logotipo",
+"Cómo funciona","De configuraciones en bruto a un paquete que tu cliente puede aprobar",
+"Sin agentes, sin inicios de sesión en dispositivos, sin envío de configuraciones. Tú aportas las exportaciones que ya recoges; ConfigSeal hace la lectura.",
+"Paso 01","Suelta las configuraciones",
+"Archivos sueltos, una carpeta o un ZIP de todo el parque. El fabricante y la versión se detectan automáticamente; los secretos se redactan antes de analizar o almacenar nada.",
+"Paso 02","Hallazgos con líneas exactas",
+"48 comprobaciones de política de firewall, plano de gestión, criptografía VPN, higiene y exposición, incluidas reglas sombreadas y any-any. Cada hallazgo cita las líneas exactas e incluye un fragmento de remediación listo para copiar.",
+"Paso 03","Entrega el paquete de evidencia",
+"Un PDF con tu marca, registros Excel, un diagrama editable y JSON legible por máquina, en el idioma del cliente. Vuelve a ejecutar más tarde y ConfigSeal compara hallazgos nuevos, corregidos y sin cambios.",
+"Qué incluye el paquete","Evidencia que un auditor, una aseguradora o un cliente puede usar de verdad",
+"Una ejecución produce el entregable completo: no una captura de un panel ni un volcado CSV.",
+"Informe de evidencia en PDF","Resumen ejecutivo, hallazgos por severidad con líneas de evidencia, pasos de remediación, alcance y versiones, bajo tu marca.",
+"Registros Excel","Inventario de VLAN e IP, interfaces, objetos de direcciones y servicios, reglas y licencias con avisos de renovación: filtrables, editables, tuyos.",
+"Diagrama draw.io editable","Topología generada desde las configuraciones analizadas —zonas, VLAN y enlaces— en un editor gratuito que tu cliente puede seguir manteniendo.",
+"Hallazgos en JSON","ID de hallazgo estables y evidencia estructurada para tus scripts, tickets y comparaciones de reauditoría. Automatiza el seguimiento, no el criterio.",
+"Mapeado, no maquillado.",
+"Cada hallazgo se mapea a NIS2 artículo 21, ISO 27001 anexo A, SOC 2 y CIS Controls v8, y cada paquete declara con claridad que es evidencia de apoyo a tu auditoría, no una certificación ni una garantía de cumplimiento. Esa honestidad es lo que lo hace defendible.",
+"Véalo antes de creerlo","Descarga el paquete de evidencia de ejemplo",
+"El mismo parque de ejemplo, generado en los seis idiomas de informe, más los registros Excel. Juzga el entregable como lo hará tu cliente.",
+"Los datos de ejemplo son sintéticos, creados para evaluación, sin información de clientes.",
+"Registros Excel","VLAN / IP / objetos / reglas",
+"Fabricantes compatibles","Profundidad en los parques que realmente auditas",
+"Preferimos analizar bien tres familias de fabricantes —con parsers probados con fixtures y reporte honesto de secciones no analizadas— que veinte de forma deficiente.",
+"En la primera versión","Política de firewall, NAT, VPN, plano de gestión, inventario VLAN/IP y comprobaciones de higiene en los cuatro.",
+"Hoja de ruta fase 2","Los siguientes, con las mismas puertas de fixtures y fuzzing. Cuéntanos en el formulario qué parques gestionas: la demanda marca el orden.",
+"Seis idiomas, un paquete","Tu cliente lo lee en su idioma, no en el tuyo",
+"La interfaz y los informes están totalmente localizados. Elige el idioma del informe por cliente, independiente del idioma de tu interfaz. El árabe tiene diseño RTL real, tablas espejadas y fuentes incrustadas: prueba el selector de idioma arriba.",
+"RTL · derecha a izquierda",
+"Prueba y licencias","Un mes, producto completo, sin tarjeta",
+"Usa ConfigSeal en un encargo real antes de pagar nada. Después de la prueba, una licencia plana: sin medición por dispositivo ni trampa de suscripción.",
+"El precio fundador se anunciará primero a la lista de espera. Únete ahora y lo sabrás antes que nadie, con las condiciones fundadoras aseguradas.",
+"Unirme a la lista fundadora",
+"Prueba completa de 30 días: todos los fabricantes, idiomas y exportaciones",
+"Precio plano, no por dispositivo ni por informe",
+"Archivo de licencia firmado sin conexión: la activación no necesita internet",
+"Windows y Linux primero; macOS después",
+"Sin cuenta, sin telemetría, sin llamadas a casa",
+"Respuestas directas",
+"¿Las configuraciones de mis clientes salen alguna vez de mi equipo?",
+"No. El análisis y la generación de informes ocurren localmente; el núcleo hace cero llamadas de red y la interfaz local solo escucha en 127.0.0.1. Los secretos se redactan al importar, antes de analizar o almacenar, y los archivos originales se leen, nunca se copian a la base de datos.",
+"¿Funciona en entornos aislados o restringidos?",
+"Sí, ese es el objetivo. No se necesita internet, cuenta ni telemetría en ninguna fase, incluida la activación de la licencia mediante un archivo firmado que tú incorporas.",
+"¿Cómo funciona la licencia tras la prueba?",
+"Tienes un mes del producto completo gratis. Después, una licencia plana entregada como archivo firmado y verificada sin conexión. El precio fundador se anunciará primero a la lista de espera.",
+"¿Qué plataformas y fabricantes son compatibles?",
+"Windows y Linux primero, macOS después. La primera versión analiza Cisco IOS/IOS-XE, Cisco ASA, FortiGate y MikroTik RouterOS. Palo Alto y Sophos son la hoja de ruta de la fase 2.",
+"¿ConfigSeal certifica el cumplimiento de NIS2 / ISO 27001 / SOC 2?",
+"No, y desconfía de cualquier herramienta que lo afirme. ConfigSeal produce evidencia mapeada: hallazgos vinculados a NIS2 artículo 21, ISO 27001 anexo A, SOC 2 y CIS Controls, con líneas exactas. La certificación sigue siendo tarea tuya y de tu auditor; nosotros hacemos la evidencia rápida y defendible.",
+"¿Se conecta a los dispositivos o cambia configuraciones?",
+"Ninguna de las dos. ConfigSeal solo lee archivos de configuración exportados: sin SSH, SNMP ni sondeo por API, y sin envío de configuraciones. Los fragmentos de remediación son texto para que los revises y apliques con tu proceso de cambios.",
+"Lista de espera fundadora","Sé el primero cuando se rompa el sello",
+"ConfigSeal está en validación. Únete a la lista para recibir el anuncio del precio fundador, la descarga de prueba y voz en qué fabricante analizamos después.",
+"Precio fundador, anunciado primero a la lista",
+"Acceso anticipado a la prueba en Windows y Linux",
+"Sin spam: solo noticias de lanzamiento y precio",
+"Correo laboral","tu@tuempresa.com","Soy…",
+"MSP / proveedor de servicios gestionados","Consultor de redes / seguridad","Equipo interno de TI / redes","Otro",
+"Fabricantes que auditas (marca todos los que apliquen)","Unirme a la lista",
+"Un correo en el lanzamiento y otro con el precio. Nada más, nunca.",
+"Ya estás en la lista: sellado.",
+"Gracias. El precio fundador y el acceso a la prueba se anunciarán primero a la lista de espera.",
+"Auditoría de red offline de configuración a evidencia para MSP, consultores y equipos internos, en todo el mundo y en seis idiomas.",
+"Evidencia, no certificación."],
+
+"pt-BR":["Como funciona","Pacote de evidências","Fabricantes","Perguntas frequentes","Entrar na lista","Idioma",
+"Totalmente offline · Sem conta · Sem nuvem",
+'Audite a rede. <span class="hl">Nunca envie</span> a configuração.',
+"O ConfigSeal transforma configurações exportadas de firewalls e roteadores em um pacote de evidências de auditoria pronto para o cliente e mapeado a frameworks — tudo na sua máquina, no idioma do seu cliente.",
+"Entrar na lista fundadora","Baixar um pacote de exemplo",
+"Zero envio","As configurações são analisadas no dispositivo. Nada é enviado a lugar nenhum, nunca.",
+"Pronto para ambientes isolados","Funciona sem internet, sem conta e com arquivo de licença offline.",
+"Segredos removidos","Senhas, chaves e comunidades são removidas antes da análise ou do armazenamento.",
+"Pacote de evidências de auditoria de rede","14 dispositivos","OFFLINE","Crítica","Alta","Média","Baixa",
+"Regra allow any-any expõe a rede interna","Correção:",
+"Restrinja origem, destino e serviço à necessidade de negócio documentada; ative o registro. CLI pronto para copiar incluído no pacote.",
+"relatório com sua marca","registros","diagrama","achados",
+"Por que o offline vence","Ferramentas em nuvem pedem as joias do seu cliente. Nós não.",
+"A configuração de um dispositivo é um mapa de cada fraqueza da rede. Entregá-la à nuvem de um terceiro é um risco que muitos clientes, auditores e seguradoras não aceitam.",
+"Ferramentas típicas de auditoria em nuvem",
+"Para onde vão as configurações","Enviadas à nuvem do fornecedor para análise","Nunca saem da sua máquina — análise local, zero chamadas de rede",
+"Modelo de preço","Assinatura, geralmente por dispositivo","Licença fixa — audite quantos dispositivos o trabalho exigir",
+"Idioma do relatório","Somente inglês, fale o que o cliente falar","Seis idiomas, incluindo árabe RTL completo",
+"Ambientes isolados (air-gapped)","Inutilizável sem internet e sem conta","Feito para eles: licença offline, sem conta, sem telemetria",
+"Sua marca","Portal e relatórios com a marca do fornecedor","Pacote com seu nome e seu logotipo",
+"Como funciona","De configurações brutas a um pacote que seu cliente pode aprovar",
+"Sem agentes, sem login em dispositivos, sem envio de configurações. Você traz as exportações que já coleta; o ConfigSeal faz a leitura.",
+"Passo 01","Solte as configurações",
+"Arquivos únicos, uma pasta ou um ZIP de todo o parque. Fabricante e versão são detectados automaticamente; segredos são removidos antes de qualquer análise ou armazenamento.",
+"Passo 02","Achados com linhas exatas",
+"48 verificações de política de firewall, plano de gerenciamento, criptografia VPN, higiene e exposição — incluindo regras sombreadas e any-any. Cada achado cita as linhas exatas e traz um trecho de correção pronto para copiar.",
+"Passo 03","Entregue o pacote de evidências",
+"PDF com sua marca, registros Excel, diagrama editável e JSON legível por máquina — no idioma do cliente. Execute de novo depois e o ConfigSeal compara achados novos, corrigidos e inalterados.",
+"O que vem no pacote","Evidência que auditor, seguradora ou cliente realmente usa",
+"Uma execução produz a entrega completa — não uma captura de painel nem um despejo CSV.",
+"Relatório de evidências em PDF","Resumo executivo, achados por severidade com linhas de evidência, passos de correção, escopo e versões — sob a sua marca.",
+"Registros Excel","Inventário de VLAN e IP, interfaces, objetos de endereços e serviços, regras e licenças com alertas de renovação — filtráveis, editáveis, seus.",
+"Diagrama draw.io editável","Topologia gerada das configurações analisadas — zonas, VLANs e links — em um editor gratuito que seu cliente pode continuar mantendo.",
+"Achados em JSON","IDs estáveis e evidência estruturada para seus scripts, chamados e comparações de reauditoria. Automatize o acompanhamento, não o julgamento.",
+"Mapeado, não maquiado.",
+"Cada achado é mapeado para NIS2 artigo 21, ISO 27001 anexo A, SOC 2 e CIS Controls v8 — e cada pacote afirma com clareza que é evidência de apoio à sua auditoria, não certificação nem garantia de conformidade. É essa honestidade que o torna defensável.",
+"Veja antes de acreditar","Baixe o pacote de evidências de exemplo",
+"O mesmo parque de exemplo, gerado nos seis idiomas de relatório — mais os registros Excel. Julgue a entrega como seu cliente julgará.",
+"Os dados de exemplo são sintéticos, criados para avaliação, sem informações de clientes.",
+"Registros Excel","VLAN / IP / objetos / regras",
+"Fabricantes suportados","Profundidade nos parques que você realmente audita",
+"Preferimos analisar bem três famílias de fabricantes — com parsers testados por fixtures e relato honesto de seções não analisadas — do que vinte de forma precária.",
+"Na primeira versão","Política de firewall, NAT, VPN, plano de gerenciamento, inventário VLAN/IP e verificações de higiene nos quatro.",
+"Roteiro da fase 2","Os próximos, com os mesmos critérios de fixtures e fuzzing. Conte no formulário quais parques você atende — a demanda define a ordem.",
+"Seis idiomas, um pacote","Seu cliente lê no idioma dele — não no seu",
+"Interface e relatórios totalmente localizados. Escolha o idioma do relatório por cliente, independente do idioma da sua interface. O árabe tem layout RTL verdadeiro, tabelas espelhadas e fontes incorporadas — teste o seletor de idioma acima.",
+"RTL · direita para esquerda",
+"Teste e licenciamento","Um mês, produto completo, sem cartão",
+"Use o ConfigSeal em um trabalho real antes de pagar qualquer coisa. Depois do teste, uma licença fixa — sem medição por dispositivo nem armadilha de assinatura.",
+"O preço fundador será anunciado primeiro à lista de espera. Entre agora e saiba antes de todo mundo, com as condições fundadoras garantidas.",
+"Entrar na lista fundadora",
+"Teste completo de 30 dias — todos os fabricantes, idiomas e exportações",
+"Preço fixo, não por dispositivo nem por relatório",
+"Arquivo de licença assinado offline — a ativação não precisa de internet",
+"Windows e Linux primeiro; macOS depois",
+"Sem conta, sem telemetria, sem chamadas para casa",
+"Respostas diretas",
+"As configurações dos meus clientes saem da minha máquina?",
+"Não. Análise e geração de relatórios acontecem localmente; o núcleo faz zero chamadas de rede e a interface local escuta apenas em 127.0.0.1. Segredos são removidos na importação, antes da análise ou do armazenamento, e os arquivos originais são lidos — nunca copiados para o banco de dados.",
+"Funciona em ambientes isolados ou restritos?",
+"Sim — esse é o objetivo. Nenhuma etapa exige internet, conta ou telemetria, incluindo a ativação da licença por arquivo assinado que você adiciona.",
+"Como funciona a licença depois do teste?",
+"Você tem um mês do produto completo grátis. Depois, uma licença fixa entregue como arquivo assinado e verificada offline. O preço fundador será anunciado primeiro à lista de espera.",
+"Quais plataformas e fabricantes são suportados?",
+"Windows e Linux primeiro, macOS depois. A primeira versão analisa Cisco IOS/IOS-XE, Cisco ASA, FortiGate e MikroTik RouterOS. Palo Alto e Sophos são o roteiro da fase 2.",
+"O ConfigSeal certifica conformidade com NIS2 / ISO 27001 / SOC 2?",
+"Não — e desconfie de qualquer ferramenta que afirme isso. O ConfigSeal produz evidência mapeada: achados ligados a NIS2 artigo 21, ISO 27001 anexo A, SOC 2 e CIS Controls, com linhas exatas. A certificação continua sendo trabalho seu e do seu auditor; nós tornamos a evidência rápida e defensável.",
+"Ele se conecta a dispositivos ou altera configurações?",
+"Nenhum dos dois. O ConfigSeal lê apenas arquivos de configuração exportados — sem SSH, SNMP ou consulta via API, e sem envio de configurações. Os trechos de correção são texto para você revisar e aplicar pelo seu processo de mudanças.",
+"Lista de espera fundadora","Seja o primeiro quando o selo se romper",
+"O ConfigSeal está em validação. Entre na lista para receber o anúncio do preço fundador, o download de teste e voz sobre qual fabricante analisamos a seguir.",
+"Preço fundador, anunciado primeiro à lista",
+"Acesso antecipado ao teste em Windows e Linux",
+"Sem spam — apenas notícias de lançamento e preço",
+"E-mail de trabalho","voce@suaempresa.com","Eu sou…",
+"MSP / provedor de serviços gerenciados","Consultor de redes / segurança","Equipe interna de TI / redes","Outro",
+"Fabricantes que você audita (marque todos)","Entrar na lista",
+"Um e-mail no lançamento e um no preço. Nada mais, nunca.",
+"Você está na lista — selado.",
+"Obrigado. O preço fundador e o acesso ao teste serão anunciados primeiro à lista de espera.",
+"Auditoria de rede offline, da configuração à evidência, para MSPs, consultores e equipes internas — no mundo todo, em seis idiomas.",
+"Evidência, não certificação."],
+
+de:["So funktioniert es","Nachweispaket","Hersteller","FAQ","Auf die Warteliste","Sprache",
+"Vollständig offline · Kein Konto · Keine Cloud",
+'Netzwerk prüfen. <span class="hl">Konfiguration niemals hochladen.</span>',
+"ConfigSeal verwandelt exportierte Firewall- und Router-Konfigurationen in ein kundenfertiges, framework-zugeordnetes Audit-Nachweispaket — vollständig auf Ihrem Rechner, in der Sprache Ihres Kunden.",
+"Auf die Gründer-Warteliste","Beispielpaket herunterladen",
+"Null Upload","Konfigurationen werden auf dem Gerät analysiert. Es wird niemals etwas irgendwohin gesendet.",
+"Air-Gap-tauglich","Läuft ohne Internet, ohne Konto und mit einer Offline-Lizenzdatei.",
+"Geheimnisse geschwärzt","Passwörter, Schlüssel und Communities werden vor Analyse und Speicherung entfernt.",
+"Nachweispaket zur Netzwerkauditierung","14 Geräte","OFFLINE","Kritisch","Hoch","Mittel","Niedrig",
+"Any-Any-Allow-Regel legt das interne Netzwerk offen","Behebung:",
+"Quelle, Ziel und Dienst auf den dokumentierten Geschäftsbedarf beschränken; Protokollierung aktivieren. Kopierfertige CLI liegt dem Paket bei.",
+"White-Label-Bericht","Register","Diagramm","Befunde",
+"Warum offline gewinnt","Cloud-Audit-Tools verlangen die Kronjuwelen Ihres Kunden. Wir nicht.",
+"Eine Gerätekonfiguration ist eine Karte jeder Schwachstelle im Netzwerk. Sie einer fremden Cloud zu übergeben, ist ein Risiko, das viele Kunden, Prüfer und Versicherer nicht akzeptieren.",
+"Typische Cloud-Audit-Tools",
+"Wohin Konfigurationen gehen","Zum Analysieren in die Cloud des Anbieters hochgeladen","Verlassen Ihren Rechner nie — lokale Analyse, null Netzwerkaufrufe",
+"Preismodell","Abonnement, meist pro Gerät berechnet","Pauschale Lizenz — prüfen Sie so viele Geräte, wie der Auftrag braucht",
+"Berichtssprache","Nur Englisch, egal was Ihr Kunde spricht","Sechs Sprachen, einschließlich vollständigem Arabisch (RTL)",
+"Air-Gap-Standorte","Ohne Internet und Konto unbrauchbar","Dafür gebaut: Offline-Lizenz, kein Konto, keine Telemetrie",
+"Ihre Marke","Portal und Berichte im Anbieterdesign","White-Label-Paket unter Ihrem Namen und Logo",
+"So funktioniert es","Von Rohkonfigurationen zu einem Paket, das Ihr Kunde abnehmen kann",
+"Keine Agenten, keine Geräte-Logins, kein Config-Push. Sie bringen die Exporte, die Sie ohnehin sammeln; ConfigSeal übernimmt das Lesen.",
+"Schritt 01","Konfigurationen ablegen",
+"Einzeldateien, ein Ordner oder ein ZIP des gesamten Bestands. Hersteller und Version werden automatisch erkannt; Geheimnisse werden geschwärzt, bevor etwas analysiert oder gespeichert wird.",
+"Schritt 02","Befunde mit exakten Zeilen",
+"48 Prüfungen zu Firewall-Richtlinien, Management-Ebene, VPN-Kryptografie, Hygiene und Exposition — einschließlich überschatteter und Any-Any-Regeln. Jeder Befund zitiert die exakten Konfigurationszeilen und liefert ein kopierfertiges Behebungs-Snippet.",
+"Schritt 03","Nachweispaket übergeben",
+"White-Label-PDF, Excel-Register, editierbares Diagramm und maschinenlesbares JSON — in der Sprache des Kunden. Später erneut ausführen, und ConfigSeal vergleicht neue, behobene und unveränderte Befunde.",
+"Was im Paket steckt","Nachweise, die Prüfer, Versicherer oder Kunde wirklich nutzen können",
+"Ein Lauf erzeugt die vollständige Leistung — kein Dashboard-Screenshot, kein CSV-Abwurf.",
+"PDF-Nachweisbericht","Management-Zusammenfassung, Befunde nach Schweregrad mit Nachweiszeilen, Behebungsschritte, Umfang und Versionen — unter Ihrer Marke.",
+"Excel-Register","VLAN- und IP-Inventar, Schnittstellen, Adress- und Dienstobjekte, Regeln und Lizenzen mit Verlängerungshinweisen — filterbar, editierbar, Ihres.",
+"Editierbares draw.io-Diagramm","Aus den analysierten Konfigurationen erzeugte Topologie — Zonen, VLANs und Links — in einem kostenlosen Editor, den Ihr Kunde weiter pflegen kann.",
+"JSON-Befunde","Stabile Befund-IDs und strukturierte Nachweise für Ihre Skripte, Tickets und Re-Audit-Vergleiche. Automatisieren Sie die Nachverfolgung, nicht das Urteil.",
+"Zugeordnet, nicht geschönt.",
+"Jeder Befund ist NIS2 Artikel 21, ISO 27001 Anhang A, SOC 2 und CIS Controls v8 zugeordnet — und jedes Paket sagt klar, dass es Nachweis zur Unterstützung Ihres Audits ist, keine Zertifizierung und keine Compliance-Garantie. Diese Ehrlichkeit macht es belastbar.",
+"Sehen, bevor Sie glauben","Beispiel-Nachweispaket herunterladen",
+"Derselbe Beispielbestand, in allen sechs Berichtssprachen erzeugt — plus die Excel-Register. Beurteilen Sie die Leistung so, wie Ihr Kunde es wird.",
+"Die Beispieldaten sind synthetisch — zur Bewertung erstellt, ohne Kundendaten.",
+"Excel-Register","VLAN / IP / Objekte / Regeln",
+"Unterstützte Hersteller","Tiefe bei den Beständen, die Sie wirklich prüfen",
+"Wir analysieren lieber drei Herstellerfamilien richtig — mit fixture-getesteten Parsern und ehrlicher Meldung nicht analysierter Abschnitte — als zwanzig schlecht.",
+"In der ersten Version","Firewall-Richtlinien, NAT, VPN, Management-Ebene, VLAN/IP-Inventar und Hygieneprüfungen bei allen vier.",
+"Phase-2-Roadmap","Als Nächstes, an denselben Fixture- und Fuzzing-Toren gemessen. Sagen Sie uns im Wartelisten-Formular, welche Bestände Sie betreuen — die Nachfrage bestimmt die Reihenfolge.",
+"Sechs Sprachen, ein Paket","Ihr Kunde liest es in seiner Sprache — nicht in Ihrer",
+"Oberfläche und Berichte sind vollständig lokalisiert. Wählen Sie die Berichtssprache pro Kunde, unabhängig von Ihrer UI-Sprache. Arabisch erhält echtes Rechts-nach-links-Layout, gespiegelte Tabellen und eingebettete Schriften — testen Sie den Sprachumschalter oben.",
+"RTL · rechts nach links",
+"Test & Lizenzierung","Ein Monat, volles Produkt, keine Karte",
+"Setzen Sie ConfigSeal in einem echten Auftrag ein, bevor Sie etwas zahlen. Danach eine Pauschallizenz — keine Abrechnung pro Gerät, keine Abo-Falle.",
+"Der Gründerpreis wird zuerst der Warteliste bekannt gegeben. Tragen Sie sich jetzt ein und erfahren Sie ihn vor allen anderen — zu gesicherten Gründerkonditionen.",
+"Auf die Gründer-Warteliste",
+"30 Tage Volltest — jeder Hersteller, jede Sprache, jeder Export",
+"Pauschalpreis, nicht pro Gerät und nicht pro Bericht",
+"Signierte Offline-Lizenzdatei — Aktivierung braucht kein Internet",
+"Windows und Linux zuerst; macOS folgt",
+"Kein Konto, keine Telemetrie, kein Phone-Home",
+"Klare Antworten",
+"Verlassen die Konfigurationen meiner Kunden je meinen Rechner?",
+"Nein. Analyse und Berichtserstellung laufen lokal; der Kern macht null Netzwerkaufrufe und die lokale Oberfläche bindet nur an 127.0.0.1. Geheimnisse werden beim Import geschwärzt, vor Analyse oder Speicherung, und Originaldateien werden gelesen — nie in die Datenbank kopiert.",
+"Läuft es in Air-Gap- oder eingeschränkten Umgebungen?",
+"Ja — genau dafür ist es da. Keine Phase braucht Internet, Konto oder Telemetrie, auch nicht die Lizenzaktivierung per signierter Datei, die Sie ablegen.",
+"Wie läuft die Lizenzierung nach dem Test?",
+"Sie erhalten einen Monat das volle Produkt kostenlos. Danach eine Pauschallizenz als signierte Datei, offline verifiziert. Der Gründerpreis wird zuerst der Warteliste bekannt gegeben.",
+"Welche Plattformen und Hersteller werden unterstützt?",
+"Windows und Linux zuerst, macOS folgt. Die erste Version analysiert Cisco IOS/IOS-XE, Cisco ASA, FortiGate und MikroTik RouterOS. Palo Alto und Sophos sind die Phase-2-Roadmap.",
+"Zertifiziert ConfigSeal NIS2- / ISO-27001- / SOC-2-Konformität?",
+"Nein — und misstrauen Sie jedem Tool, das das behauptet. ConfigSeal erzeugt zugeordnete Nachweise: Befunde mit Bezug zu NIS2 Artikel 21, ISO 27001 Anhang A, SOC 2 und CIS Controls, mit exakten Zeilen. Zertifizierung bleibt Aufgabe von Ihnen und Ihrem Prüfer; wir machen den Nachweis schnell und belastbar.",
+"Verbindet es sich mit Geräten oder ändert Konfigurationen?",
+"Weder noch. ConfigSeal liest nur exportierte Konfigurationsdateien — kein SSH, SNMP oder API-Polling und kein Config-Push. Behebungs-Snippets sind Text, den Sie prüfen und über Ihren eigenen Änderungsprozess anwenden.",
+"Gründer-Warteliste","Seien Sie die Ersten, wenn das Siegel bricht",
+"ConfigSeal ist in der Validierung. Tragen Sie sich ein für die Gründerpreis-Bekanntgabe, den Test-Download und ein Mitspracherecht beim nächsten Hersteller.",
+"Gründerpreis, zuerst an die Warteliste",
+"Früher Testzugang auf Windows und Linux",
+"Kein Spam — nur Start- und Preisneuigkeiten",
+"Dienstliche E-Mail","sie@ihrmsp.de","Ich bin…",
+"MSP / Managed-Service-Anbieter","Netzwerk- / Sicherheitsberater","Internes IT- / Netzwerkteam","Sonstiges",
+"Hersteller, die Sie prüfen (alle zutreffenden ankreuzen)","Auf die Warteliste",
+"Eine E-Mail zum Start und eine zum Preis. Sonst nichts, niemals.",
+"Sie stehen auf der Liste — versiegelt.",
+"Vielen Dank. Gründerpreis und Testzugang werden zuerst der Warteliste bekannt gegeben.",
+"Offline-Netzwerkauditierung von der Konfiguration zum Nachweis für MSPs, Berater und interne Netzwerkteams — weltweit, in sechs Sprachen.",
+"Nachweis, keine Zertifizierung."],
+
+fr:["Comment ça marche","Dossier de preuves","Constructeurs","FAQ","Rejoindre la liste","Langue",
+"Entièrement hors ligne · Sans compte · Sans cloud",
+'Auditez le réseau. <span class="hl">Ne téléversez jamais</span> la configuration.',
+"ConfigSeal transforme les configurations exportées de pare-feu et de routeurs en un dossier de preuves d'audit prêt pour le client et rattaché aux référentiels — entièrement sur votre machine, dans la langue de votre client.",
+"Rejoindre la liste fondatrice","Télécharger un dossier d'exemple",
+"Zéro téléversement","Les configurations sont analysées sur l'appareil. Rien n'est envoyé nulle part, jamais.",
+"Prêt pour les environnements isolés","Fonctionne sans internet, sans compte, avec un fichier de licence hors ligne.",
+"Secrets expurgés","Mots de passe, clés et communautés sont retirés avant toute analyse ou stockage.",
+"Dossier de preuves d'audit réseau","14 équipements","HORS LIGNE","Critique","Élevée","Moyenne","Faible",
+"Une règle allow any-any expose le réseau interne","Remédiation :",
+"Restreignez source, destination et service au besoin métier documenté ; activez la journalisation. CLI prêt à copier inclus dans le dossier.",
+"rapport à votre marque","registres","schéma","constats",
+"Pourquoi le hors-ligne gagne","Les outils cloud demandent les joyaux de votre client. Pas nous.",
+"La configuration d'un équipement est une carte de chaque faiblesse du réseau. La confier au cloud d'un tiers est un risque que beaucoup de clients, auditeurs et assureurs n'accepteront pas.",
+"Outils d'audit cloud typiques",
+"Où vont les configurations","Téléversées dans le cloud du fournisseur pour analyse","Ne quittent jamais votre machine — analyse locale, zéro appel réseau",
+"Modèle tarifaire","Abonnement, généralement par équipement","Licence forfaitaire — auditez autant d'équipements que la mission l'exige",
+"Langue du rapport","Anglais uniquement, quelle que soit la langue du client","Six langues, dont l'arabe RTL complet",
+"Sites isolés (air-gapped)","Inutilisable sans internet ni compte","Conçu pour eux : licence hors ligne, sans compte, sans télémétrie",
+"Votre marque","Portail et rapports à la marque du fournisseur","Dossier en marque blanche, sous votre nom et votre logo",
+"Comment ça marche","Des configurations brutes à un dossier que votre client peut valider",
+"Sans agents, sans connexion aux équipements, sans envoi de configurations. Vous apportez les exports que vous collectez déjà ; ConfigSeal fait la lecture.",
+"Étape 01","Déposez les configurations",
+"Fichiers uniques, un dossier ou un ZIP de tout le parc. Constructeur et version sont détectés automatiquement ; les secrets sont expurgés avant toute analyse ou stockage.",
+"Étape 02","Des constats avec les lignes exactes",
+"48 contrôles sur la politique de pare-feu, le plan de gestion, la cryptographie VPN, l'hygiène et l'exposition — règles masquées et any-any incluses. Chaque constat cite les lignes exactes et fournit un extrait de remédiation prêt à copier.",
+"Étape 03","Remettez le dossier de preuves",
+"Un PDF en marque blanche, des registres Excel, un schéma modifiable et du JSON lisible par machine — dans la langue du client. Relancez plus tard et ConfigSeal compare les constats nouveaux, corrigés et inchangés.",
+"Contenu du dossier","Des preuves qu'un auditeur, un assureur ou un client peut vraiment utiliser",
+"Une exécution produit le livrable complet — pas une capture de tableau de bord, pas un dump CSV.",
+"Rapport de preuves PDF","Synthèse, constats par sévérité avec lignes de preuve, étapes de remédiation, périmètre et versions — sous votre marque.",
+"Registres Excel","Inventaire VLAN et IP, interfaces, objets d'adresses et de services, règles et licences avec alertes de renouvellement — filtrables, modifiables, à vous.",
+"Schéma draw.io modifiable","Topologie générée depuis les configurations analysées — zones, VLAN et liens — dans un éditeur gratuit que votre client peut continuer à maintenir.",
+"Constats JSON","Identifiants stables et preuves structurées pour vos scripts, tickets et comparaisons de ré-audit. Automatisez le suivi, pas le jugement.",
+"Rattaché, pas enjolivé.",
+"Chaque constat est rattaché à NIS2 article 21, ISO 27001 annexe A, SOC 2 et CIS Controls v8 — et chaque dossier indique clairement qu'il s'agit de preuves à l'appui de votre audit, pas d'une certification ni d'une garantie de conformité. C'est cette honnêteté qui le rend défendable.",
+"Voyez avant de croire","Téléchargez le dossier de preuves d'exemple",
+"Le même parc d'exemple, généré dans les six langues de rapport — plus les registres Excel. Jugez le livrable comme votre client le fera.",
+"Les données d'exemple sont synthétiques, créées pour l'évaluation, sans information client.",
+"Registres Excel","VLAN / IP / objets / règles",
+"Constructeurs pris en charge","De la profondeur sur les parcs que vous auditez vraiment",
+"Nous préférons analyser correctement trois familles de constructeurs — parsers testés par fixtures et signalement honnête des sections non analysées — que vingt de façon médiocre.",
+"Dans la première version","Politique de pare-feu, NAT, VPN, plan de gestion, inventaire VLAN/IP et contrôles d'hygiène sur les quatre.",
+"Feuille de route phase 2","Les suivants, soumis aux mêmes portes de fixtures et de fuzzing. Dites-nous dans le formulaire quels parcs vous gérez — la demande fixe l'ordre.",
+"Six langues, un dossier","Votre client le lit dans sa langue — pas la vôtre",
+"Interface et rapports entièrement localisés. Choisissez la langue du rapport par client, indépendamment de votre interface. L'arabe bénéficie d'une vraie mise en page RTL, de tableaux en miroir et de polices intégrées — essayez le sélecteur de langue ci-dessus.",
+"RTL · droite à gauche",
+"Essai et licences","Un mois, produit complet, sans carte",
+"Utilisez ConfigSeal sur une vraie mission avant de payer quoi que ce soit. Ensuite, une licence forfaitaire — sans comptage par équipement ni piège d'abonnement.",
+"Le prix fondateur sera annoncé d'abord à la liste d'attente. Inscrivez-vous maintenant pour le connaître avant tout le monde, conditions fondatrices garanties.",
+"Rejoindre la liste fondatrice",
+"Essai complet de 30 jours — tous constructeurs, langues et exports",
+"Prix forfaitaire, ni par équipement ni par rapport",
+"Fichier de licence signé hors ligne — l'activation n'exige pas internet",
+"Windows et Linux d'abord ; macOS ensuite",
+"Sans compte, sans télémétrie, sans appels à la maison",
+"Des réponses franches",
+"Les configurations de mes clients quittent-elles ma machine ?",
+"Non. Analyse et génération de rapports se font localement ; le cœur n'émet aucun appel réseau et l'interface locale n'écoute que sur 127.0.0.1. Les secrets sont expurgés à l'import, avant analyse ou stockage, et les fichiers d'origine sont lus — jamais copiés dans la base de données.",
+"Fonctionne-t-il en environnement isolé ou restreint ?",
+"Oui — c'est l'objectif. Aucune étape n'exige internet, compte ou télémétrie, y compris l'activation de la licence par fichier signé que vous déposez.",
+"Comment fonctionne la licence après l'essai ?",
+"Vous bénéficiez d'un mois de produit complet gratuit. Ensuite, une licence forfaitaire livrée comme fichier signé et vérifiée hors ligne. Le prix fondateur sera annoncé d'abord à la liste d'attente.",
+"Quelles plateformes et constructeurs sont pris en charge ?",
+"Windows et Linux d'abord, macOS ensuite. La première version analyse Cisco IOS/IOS-XE, Cisco ASA, FortiGate et MikroTik RouterOS. Palo Alto et Sophos constituent la feuille de route de phase 2.",
+"ConfigSeal certifie-t-il la conformité NIS2 / ISO 27001 / SOC 2 ?",
+"Non — et méfiez-vous de tout outil qui le prétend. ConfigSeal produit des preuves rattachées : des constats liés à NIS2 article 21, ISO 27001 annexe A, SOC 2 et CIS Controls, avec les lignes exactes. La certification reste votre travail et celui de votre auditeur ; nous rendons la preuve rapide et défendable.",
+"Se connecte-t-il aux équipements ou modifie-t-il les configurations ?",
+"Ni l'un ni l'autre. ConfigSeal ne lit que des fichiers de configuration exportés — sans SSH, SNMP ni interrogation API, et sans envoi de configurations. Les extraits de remédiation sont du texte à relire et appliquer via votre propre processus de changement.",
+"Liste d'attente fondatrice","Soyez le premier quand le sceau se brisera",
+"ConfigSeal est en validation. Rejoignez la liste pour l'annonce du prix fondateur, le téléchargement d'essai et votre mot à dire sur le prochain constructeur analysé.",
+"Prix fondateur, annoncé d'abord à la liste",
+"Accès anticipé à l'essai sur Windows et Linux",
+"Sans spam — uniquement les nouvelles de lancement et de prix",
+"E-mail professionnel","vous@votreentreprise.fr","Je suis…",
+"MSP / prestataire de services managés","Consultant réseau / sécurité","Équipe informatique / réseau interne","Autre",
+"Constructeurs que vous auditez (cochez tout ce qui s'applique)","Rejoindre la liste",
+"Un e-mail au lancement, un au prix. Rien d'autre, jamais.",
+"Vous êtes sur la liste — scellé.",
+"Merci. Le prix fondateur et l'accès à l'essai seront annoncés d'abord à la liste d'attente.",
+"Audit réseau hors ligne, de la configuration à la preuve, pour MSP, consultants et équipes réseau internes — partout dans le monde, en six langues.",
+"Des preuves, pas une certification."],
+
+ar:["كيف يعمل","حزمة الأدلة","المصنّعون","الأسئلة الشائعة","انضم إلى قائمة الانتظار","اللغة",
+"يعمل دون اتصال بالكامل · بلا حساب · بلا سحابة",
+'دقّق الشبكة. الإعدادات <span class="hl">تبقى عندك.</span>',
+"يحوّل ConfigSeal إعدادات الجدران النارية والموجّهات المُصدَّرة إلى حزمة أدلة تدقيق جاهزة للعميل ومرتبطة بالأطر المرجعية — بالكامل على جهازك، وبلغة عميلك.",
+"انضم إلى قائمة المؤسسين","نزّل حزمة نموذجية",
+"رفعٌ صفري","تُحلَّل الإعدادات على الجهاز نفسه. لا يُرسَل أي شيء إلى أي مكان، أبدًا.",
+"جاهز للبيئات المعزولة","يعمل بلا إنترنت وبلا حساب، وبملف ترخيص يعمل دون اتصال.",
+"حجب الأسرار","تُزال كلمات المرور والمفاتيح وسلاسل SNMP قبل التحليل أو التخزين.",
+"حزمة أدلة تدقيق الشبكة","14 جهازًا","دون اتصال","حرجة","عالية","متوسطة","منخفضة",
+"قاعدة سماح any-any تكشف الشبكة الداخلية","المعالجة:",
+"قيّد المصدر والوجهة والخدمة بحاجة العمل الموثّقة، وفعّل التسجيل. أوامر CLI جاهزة للنسخ مرفقة في الحزمة.",
+"تقرير بهويتك","سجلات","مخطط","نتائج",
+"لماذا يتفوّق العمل دون اتصال","أدوات التدقيق السحابية تطلب جواهر عميلك. نحن لا نفعل.",
+"إعدادات أي جهاز هي خريطة لكل نقطة ضعف في الشبكة. تسليمها إلى سحابة طرف ثالث مخاطرة لن يقبلها كثير من العملاء والمدققين وشركات التأمين.",
+"أدوات التدقيق السحابية المعتادة",
+"إلى أين تذهب الإعدادات","تُرفع إلى سحابة المورّد لتحليلها","لا تغادر جهازك أبدًا — تحليل محلي وصفر اتصالات شبكية",
+"نموذج التسعير","اشتراك، غالبًا بسعر لكل جهاز","ترخيص ثابت — دقّق عدد الأجهزة الذي تتطلبه المهمة",
+"لغة التقرير","الإنجليزية فقط، مهما كانت لغة عميلك","ست لغات، منها العربية الكاملة باتجاه RTL",
+"المواقع المعزولة","غير صالحة دون إنترنت وحساب","مصممة لها: ترخيص دون اتصال، بلا حساب، بلا قياسات عن بُعد",
+"هويتك التجارية","بوابة وتقارير بهوية المورّد","حزمة بهويتك أنت: اسمك وشعارك",
+"كيف يعمل","من إعدادات خام إلى حزمة يعتمدها عميلك",
+"بلا وكلاء، وبلا تسجيل دخول إلى الأجهزة، وبلا دفع إعدادات. أنت تأتي بالملفات المُصدَّرة التي تجمعها أصلًا، وConfigSeal يتولى القراءة.",
+"الخطوة 01","أفلت ملفات الإعدادات",
+"ملفات منفردة أو مجلد أو ملف ZIP للبيئة كلها. يُكتشف المصنّع والإصدار تلقائيًا، وتُحجب الأسرار قبل أي تحليل أو تخزين.",
+"الخطوة 02","نتائج بأسطر دقيقة",
+"48 فحصًا لسياسة الجدار الناري ومستوى الإدارة وتشفير VPN والنظافة والانكشاف — بما فيها القواعد المحجوبة وقواعد any-any. كل نتيجة تستشهد بأسطر الإعدادات الدقيقة وتقدّم مقتطف معالجة جاهزًا للنسخ.",
+"الخطوة 03","سلّم حزمة الأدلة",
+"PDF بهويتك، وسجلات Excel، ومخطط قابل للتحرير، وJSON قابل للقراءة آليًا — بلغة العميل. أعد التشغيل لاحقًا وسيقارن ConfigSeal النتائج الجديدة والمُصلَحة والثابتة.",
+"ماذا تحوي الحزمة","أدلة يستطيع المدقق أو شركة التأمين أو العميل استخدامها فعلًا",
+"تشغيلة واحدة تنتج المُخرَج الكامل — لا لقطة لوحة متابعة ولا تفريغ CSV.",
+"تقرير أدلة PDF","ملخص تنفيذي، ونتائج مصنّفة بالخطورة مع أسطر الأدلة، وخطوات المعالجة، والنطاق والإصدارات — بهويتك التجارية.",
+"سجلات Excel","جرد VLAN وIP، والواجهات، وكائنات العناوين والخدمات، والقواعد والتراخيص مع تنبيهات التجديد — قابلة للتصفية والتحرير، وملكك.",
+"مخطط draw.io قابل للتحرير","طوبولوجيا مولّدة من الإعدادات المحلَّلة — مناطق وVLAN وروابط — في محرر مجاني يستطيع عميلك الاستمرار في صيانته.",
+"نتائج JSON","معرّفات نتائج ثابتة وأدلة منظمة لسكربتاتك وتذاكرك ومقارنات إعادة التدقيق. أتمِت المتابعة، لا الحكم المهني.",
+"مرتبطة بالأطر، لا مُجمَّلة تسويقيًا.",
+"كل نتيجة مرتبطة بالمادة 21 من NIS2، والملحق A من ISO 27001، وSOC 2، وCIS Controls v8 — وكل حزمة تنص بوضوح على أنها أدلة تدعم تدقيقك، لا شهادة ولا ضمان امتثال. هذه الصراحة هي ما يجعلها قابلة للدفاع.",
+"شاهِد قبل أن تصدّق","نزّل حزمة الأدلة النموذجية",
+"بيئة النموذج نفسها، مولّدة بلغات التقارير الست — إضافة إلى سجلات Excel. احكم على المُخرَج كما سيحكم عليه عميلك.",
+"بيانات النموذج اصطناعية، أُنشئت للتقييم، ولا تحوي أي معلومات عميل.",
+"سجلات Excel","VLAN / IP / الكائنات / القواعد",
+"المصنّعون المدعومون","عمق في البيئات التي تدققها فعلًا",
+"نفضّل تحليل ثلاث عائلات مصنّعين بإتقان — بمحلّلات مختبرة بالملفات المرجعية وإفصاح صريح عن الأقسام غير المحلَّلة — على عشرين عائلة بشكل رديء.",
+"في الإصدار الأول","فحوص سياسة الجدار الناري وNAT وVPN ومستوى الإدارة وجرد VLAN/IP والنظافة عبر الأربعة كلها.",
+"خارطة المرحلة الثانية","التاليان في القائمة، بمعايير الاختبار والتجريب العشوائي نفسها. أخبرنا في نموذج الانتظار بالبيئات التي تديرها — الطلب يحدد الترتيب.",
+"ست لغات، حزمة واحدة","عميلك يقرأ بلغته هو — لا بلغتك",
+"الواجهة والتقارير مترجمة بالكامل. اختر لغة التقرير لكل عميل، بمعزل عن لغة واجهتك. العربية بتخطيط RTL حقيقي وجداول معكوسة وخطوط مضمّنة — جرّب مبدّل اللغة أعلاه.",
+"RTL · من اليمين إلى اليسار",
+"التجربة والترخيص","شهر كامل، المنتج كاملًا، بلا بطاقة",
+"استخدم ConfigSeal في مهمة حقيقية قبل أن تدفع أي شيء. وبعد التجربة ترخيص ثابت — بلا محاسبة لكل جهاز وبلا فخ اشتراك.",
+"سيُعلَن سعر المؤسسين لقائمة الانتظار أولًا. انضم الآن لتعرفه قبل الجميع، مع تثبيت شروط المؤسسين.",
+"انضم إلى قائمة المؤسسين",
+"تجربة كاملة 30 يومًا — كل المصنّعين واللغات والمُخرَجات",
+"سعر ثابت، لا لكل جهاز ولا لكل تقرير",
+"ملف ترخيص موقّع يعمل دون اتصال — التفعيل لا يحتاج إنترنت",
+"Windows و‏Linux أولًا، و‏macOS لاحقًا",
+"بلا حساب، بلا قياسات عن بُعد، بلا اتصال بالمنزل",
+"إجابات صريحة",
+"هل تغادر إعدادات عملائي جهازي أبدًا؟",
+"لا. التحليل وإنشاء التقارير يحدثان محليًا؛ النواة لا تجري أي اتصال شبكي، والواجهة المحلية ترتبط بـ127.0.0.1 فقط. تُحجب الأسرار عند الاستيراد قبل التحليل أو التخزين، وتُقرأ ملفات الإعدادات الأصلية — ولا تُنسخ أبدًا إلى قاعدة البيانات.",
+"هل يعمل في البيئات المعزولة أو المقيّدة؟",
+"نعم — هذا هو الهدف. لا تحتاج أي مرحلة إلى إنترنت أو حساب أو قياسات عن بُعد، بما في ذلك تفعيل الترخيص بملف موقّع تودعه بنفسك.",
+"كيف يعمل الترخيص بعد التجربة؟",
+"تحصل على شهر من المنتج الكامل مجانًا. وبعده ترخيص ثابت يُسلَّم ملفًا موقّعًا ويُتحقق منه دون اتصال. وسيُعلَن سعر المؤسسين لقائمة الانتظار أولًا.",
+"ما المنصات والمصنّعون المدعومون؟",
+"Windows و‏Linux أولًا، و‏macOS لاحقًا. الإصدار الأول يحلّل Cisco IOS/IOS-XE وCisco ASA وFortiGate وMikroTik RouterOS. وPalo Alto وSophos هما خارطة المرحلة الثانية.",
+"هل يمنح ConfigSeal شهادة امتثال NIS2 / ISO 27001 / SOC 2؟",
+"لا — واحذر أي أداة تدّعي ذلك. ينتج ConfigSeal أدلة مرتبطة بالأطر: نتائج موصولة بالمادة 21 من NIS2 والملحق A من ISO 27001 وSOC 2 وCIS Controls، مع الأسطر الدقيقة. الشهادة تبقى مهمتك ومهمة مدققك؛ ونحن نجعل الأدلة سريعة وقابلة للدفاع.",
+"هل يتصل بالأجهزة أو يغيّر الإعدادات؟",
+"لا هذا ولا ذاك. يقرأ ConfigSeal ملفات الإعدادات المُصدَّرة فقط — بلا SSH أو SNMP أو استطلاع API، وبلا دفع إعدادات. مقتطفات المعالجة نصوص تراجعها وتطبّقها عبر عملية التغيير الخاصة بك.",
+"قائمة انتظار المؤسسين","كن أول من يدخل حين ينكسر الختم",
+"ConfigSeal في مرحلة التحقق. انضم إلى القائمة لتحصل على إعلان سعر المؤسسين وتنزيل التجربة وصوت في اختيار المصنّع التالي.",
+"سعر المؤسسين، يُعلَن للقائمة أولًا",
+"وصول مبكر للتجربة على Windows وLinux",
+"بلا إزعاج — أخبار الإطلاق والسعر فقط",
+"البريد المهني","you@yourmsp.com","أنا…",
+"مقدّم خدمات مُدارة MSP","استشاري شبكات / أمن","فريق تقنية معلومات / شبكات داخلي","غير ذلك",
+"المصنّعون الذين تدققهم (علّم كل ما ينطبق)","انضم إلى القائمة",
+"رسالة عند الإطلاق ورسالة عند إعلان السعر. لا شيء آخر، أبدًا.",
+"أنت على القائمة — مختوم.",
+"شكرًا لك. سيُعلَن سعر المؤسسين والوصول إلى التجربة لقائمة الانتظار أولًا.",
+"تدقيق شبكات دون اتصال، من الإعدادات إلى الأدلة، لمقدّمي الخدمات المُدارة والاستشاريين وفرق الشبكات الداخلية — حول العالم، بست لغات.",
+"أدلة، لا شهادة."]
+};
+
+let currentLang = "en"; /* in-memory only, by design */
+const RTL = new Set(["ar"]);
+
+function applyLang(lang){
+  const dict = T[lang] || T.en;
+  const map = {};
+  K.forEach((k,i)=>{ map[k] = dict[i]; });
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const v = map[el.getAttribute("data-i18n")];
+    if (v !== undefined) el.textContent = v;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{
+    const v = map[el.getAttribute("data-i18n-html")];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    const v = map[el.getAttribute("data-i18n-ph")];
+    if (v !== undefined) el.setAttribute("placeholder", v);
+  });
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL.has(lang) ? "rtl" : "ltr";
+  currentLang = lang;
+}
+
+document.getElementById("lang").addEventListener("change", e => applyLang(e.target.value));
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* Waitlist form — front-end only.
+   TODO(endpoint): POST {email, role, vendors} to the real waitlist endpoint.
+   Until wired, this stores nothing and sends nothing; the thank-you state is
+   a local UI state only and does not claim a server received the signup. */
+document.getElementById("waitlist-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  const email = document.getElementById("email");
+  if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)){
+    email.focus();
+    email.setAttribute("aria-invalid","true");
+    email.style.borderColor = "var(--red)";
+    return;
+  }
+  email.removeAttribute("aria-invalid");
+  document.getElementById("form-fields").style.display = "none";
+  document.getElementById("thanks").classList.add("show");
+});
+</script>
+</body>
+</html>

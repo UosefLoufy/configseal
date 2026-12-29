@@ -215,6 +215,10 @@ fieldset{border:none;margin:0;padding:0}
 .check-grid input{accent-color:var(--teal2);width:17px;height:17px;flex:none}
 form .btn{width:100%;justify-content:center;font-size:1.02rem}
 .form-note{color:var(--muted);font-size:.86rem;margin-top:1rem;text-align:center}
+.form-error{display:none;color:var(--red);font-weight:700;text-align:center;margin-top:1rem}
+.form-error.show{display:block}
+.hp{position:fixed;inset-inline-start:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+form .btn[disabled]{opacity:.6;cursor:wait;transform:none}
 .thanks{display:none;text-align:center;padding:1.4rem 0}
 .thanks.show{display:block}
 .thanks .big-seal{width:84px;height:84px;margin:0 auto 1.1rem}
@@ -643,14 +647,9 @@ html[dir="rtl"] h2{line-height:1.4}
         <li><span class="mark yes">✓</span><span data-i18n="form_b3">No spam — launch and pricing news only</span></li>
       </ul>
     </div>
-
-    <!--
-      TODO(endpoint): Wire this form to the real waitlist endpoint before launch
-      (e.g. POST JSON {email, role, vendors} to the chosen form provider / API).
-      Until then it is front-end only: it validates locally, stores NOTHING,
-      sends NOTHING, and must not claim a server received the signup.
-    -->
+    <!-- Waitlist posts to /api/waitlist (Pages Function + Workers KV). -->
     <form id="waitlist-form" novalidate>
+      <div class="hp" aria-hidden="true"><label>Company website<input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off"></label></div>
       <div id="form-fields">
         <div class="field">
           <label for="email" data-i18n="email_l">Work email</label>
@@ -677,7 +676,8 @@ html[dir="rtl"] h2{line-height:1.4}
             <label><input type="checkbox" name="vendors" value="sophos"> Sophos</label>
           </div>
         </fieldset>
-        <button class="btn btn-primary" type="submit" data-i18n="form_btn">Join the waitlist</button>
+        <button class="btn btn-primary" type="submit" id="form-submit" data-i18n="form_btn">Join the waitlist</button>
+        <p class="form-error" id="form-error" role="alert"></p>
         <p class="form-note" data-i18n="form_note">One email at launch and one at pricing. Nothing else, ever.</p>
       </div>
       <div class="thanks" id="thanks" role="status" aria-live="polite">
@@ -1255,22 +1255,56 @@ function applyLang(lang){
 document.getElementById("lang").addEventListener("change", e => applyLang(e.target.value));
 document.getElementById("year").textContent = new Date().getFullYear();
 
-/* Waitlist form — front-end only.
-   TODO(endpoint): POST {email, role, vendors} to the real waitlist endpoint.
-   Until wired, this stores nothing and sends nothing; the thank-you state is
-   a local UI state only and does not claim a server received the signup. */
-document.getElementById("waitlist-form").addEventListener("submit", function(ev){
+/* Waitlist form — POSTs to /api/waitlist (Pages Function + Workers KV).
+   Success UI only after the server confirms with HTTP 200. */
+const FORM_MSG = {
+  en:{sending:"Joining…",error:"Something went wrong and your signup was not saved. Please try again.",invalid:"Please enter a valid work email."},
+  es:{sending:"Registrando…",error:"Algo salió mal y tu registro no se guardó. Inténtalo de nuevo.",invalid:"Introduce un correo laboral válido."},
+  "pt-br":{sending:"Registrando…",error:"Algo deu errado e seu cadastro não foi salvo. Tente novamente.",invalid:"Informe um e-mail profissional válido."},
+  de:{sending:"Wird eingetragen…",error:"Etwas ist schiefgelaufen und Ihre Anmeldung wurde nicht gespeichert. Bitte versuchen Sie es erneut.",invalid:"Bitte geben Sie eine gültige geschäftliche E-Mail ein."},
+  fr:{sending:"Inscription…",error:"Un problème est survenu et votre inscription n'a pas été enregistrée. Veuillez réessayer.",invalid:"Veuillez saisir un e-mail professionnel valide."},
+  ar:{sending:"جارٍ التسجيل…",error:"حدث خطأ ولم يُحفظ تسجيلك. حاول مرة أخرى.",invalid:"أدخل بريدًا مهنيًا صحيحًا."}
+};
+document.getElementById("waitlist-form").addEventListener("submit", async function(ev){
   ev.preventDefault();
+  const msg = FORM_MSG[currentLang] || FORM_MSG.en;
   const email = document.getElementById("email");
-  if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)){
-    email.focus();
-    email.setAttribute("aria-invalid","true");
+  const err = document.getElementById("form-error");
+  const btn = document.getElementById("form-submit");
+  err.classList.remove("show"); err.textContent = "";
+  if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){
+    email.focus(); email.setAttribute("aria-invalid","true");
     email.style.borderColor = "var(--red)";
+    err.textContent = msg.invalid; err.classList.add("show");
     return;
   }
-  email.removeAttribute("aria-invalid");
-  document.getElementById("form-fields").style.display = "none";
-  document.getElementById("thanks").classList.add("show");
+  email.removeAttribute("aria-invalid"); email.style.borderColor = "";
+  const params = new URLSearchParams(location.search);
+  const utm = {};
+  ["utm_source","utm_medium","utm_campaign"].forEach(k=>{ if(params.get(k)) utm[k]=params.get(k); });
+  const payload = {
+    email: email.value.trim(),
+    role: document.getElementById("role").value,
+    vendors: [...document.querySelectorAll('input[name="vendors"]:checked')].map(c=>c.value),
+    lang: currentLang,
+    utm,
+    company_website: document.getElementById("company_website").value
+  };
+  const btnText = btn.textContent;
+  btn.disabled = true; btn.textContent = msg.sending;
+  try {
+    const res = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: {"content-type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    document.getElementById("form-fields").style.display = "none";
+    document.getElementById("thanks").classList.add("show");
+  } catch (e) {
+    err.textContent = msg.error; err.classList.add("show");
+    btn.disabled = false; btn.textContent = btnText;
+  }
 });
 </script>
 </body>

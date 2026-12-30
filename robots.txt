@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://configseal.pages.dev/sitemap.xml
